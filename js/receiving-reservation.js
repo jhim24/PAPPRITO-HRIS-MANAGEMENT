@@ -1,325 +1,351 @@
-/* ==========================================
+/* ==========================================================
    PAPPRITO HRIS
-   RECEIVING RESERVATION
-========================================== */
-
-import { db } from "./firebase.js";
-
-import {
-    collection,
-    onSnapshot,
-    doc,
-    updateDoc,
-    serverTimestamp
-} from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+   File        : reservations.js
+   Description : Receiving Reservation Module
+   Version     : 1.0.0
+========================================================== */
 
 
-/* ==========================================
-   CONFIGURATION
-========================================== */
-
-const RESERVATION_COLLECTION =
-    "reservations";
-
-
-/* ==========================================
-   STATE
-========================================== */
+/* ==========================================================
+   GLOBAL VARIABLES
+========================================================== */
 
 let reservations = [];
 
 let filteredReservations = [];
 
-let selectedReservation = null;
+let reservationsRef = null;
+
+let reservationsListener = null;
 
 
-/* ==========================================
-   ELEMENTS
-========================================== */
-
-const searchInput =
-    document.getElementById(
-        "searchInput"
-    );
-
-const statusFilter =
-    document.getElementById(
-        "statusFilter"
-    );
-
-const branchFilter =
-    document.getElementById(
-        "branchFilter"
-    );
-
-const dateFilter =
-    document.getElementById(
-        "dateFilter"
-    );
-
-const clearFiltersBtn =
-    document.getElementById(
-        "clearFiltersBtn"
-    );
-
-const refreshBtn =
-    document.getElementById(
-        "refreshBtn"
-    );
-
-const loadingState =
-    document.getElementById(
-        "loadingState"
-    );
-
-const emptyState =
-    document.getElementById(
-        "emptyState"
-    );
-
-const tableWrapper =
-    document.getElementById(
-        "reservationTableWrapper"
-    );
-
-const tableBody =
-    document.getElementById(
-        "reservationTableBody"
-    );
-
-const reservationCards =
-    document.getElementById(
-        "reservationCards"
-    );
-
-const resultCount =
-    document.getElementById(
-        "resultCount"
-    );
-
-
-/* ==========================================
-   STAT ELEMENTS
-========================================== */
-
-const totalCount =
-    document.getElementById(
-        "totalCount"
-    );
-
-const pendingCount =
-    document.getElementById(
-        "pendingCount"
-    );
-
-const confirmedCount =
-    document.getElementById(
-        "confirmedCount"
-    );
-
-const todayCount =
-    document.getElementById(
-        "todayCount"
-    );
-
-
-/* ==========================================
-   MODAL
-========================================== */
-
-const reservationModal =
-    document.getElementById(
-        "reservationModal"
-    );
-
-const closeModalBtn =
-    document.getElementById(
-        "closeModalBtn"
-    );
-
-const modalBackdrop =
-    document.querySelector(
-        ".reservation-modal-backdrop"
-    );
-
-
-/* ==========================================
-   MODAL FIELDS
-========================================== */
-
-const modalReservationNumber =
-    document.getElementById(
-        "modalReservationNumber"
-    );
-
-const modalStatus =
-    document.getElementById(
-        "modalStatus"
-    );
-
-const modalName =
-    document.getElementById(
-        "modalName"
-    );
-
-const modalMobile =
-    document.getElementById(
-        "modalMobile"
-    );
-
-const modalEmail =
-    document.getElementById(
-        "modalEmail"
-    );
-
-const modalBranch =
-    document.getElementById(
-        "modalBranch"
-    );
-
-const modalDate =
-    document.getElementById(
-        "modalDate"
-    );
-
-const modalTime =
-    document.getElementById(
-        "modalTime"
-    );
-
-const modalGuests =
-    document.getElementById(
-        "modalGuests"
-    );
-
-const modalReceived =
-    document.getElementById(
-        "modalReceived"
-    );
-
-const modalMessage =
-    document.getElementById(
-        "modalMessage"
-    );
-
-
-/* ==========================================
-   MODAL ACTION BUTTONS
-========================================== */
-
-const confirmBtn =
-    document.getElementById(
-        "confirmBtn"
-    );
-
-const arrivedBtn =
-    document.getElementById(
-        "arrivedBtn"
-    );
-
-const cancelBtn =
-    document.getElementById(
-        "cancelBtn"
-    );
-
-const noShowBtn =
-    document.getElementById(
-        "noShowBtn"
-    );
-
-
-/* ==========================================
-   START
-========================================== */
+/* ==========================================================
+   DOM READY
+========================================================== */
 
 document.addEventListener(
     "DOMContentLoaded",
     function(){
 
-        setupSidebar();
-
-        setupFilters();
-
-        setupModal();
-
-        loadReservations();
+        initializeReservationModule();
 
     }
 );
 
 
-/* ==========================================
-   SIDEBAR
-========================================== */
+/* ==========================================================
+   INITIALIZE MODULE
+========================================================== */
 
-function setupSidebar(){
+function initializeReservationModule(){
 
-    document.addEventListener(
-        "sidebarLoaded",
-        function(){
+    /* ======================================================
+       CHECK FIREBASE
+    ====================================================== */
 
-            const menuBtn =
-                document.getElementById(
-                    "menuBtn"
-                );
+    if(
+        typeof firebase ===
+        "undefined"
+    ){
 
-            const sidebar =
-                document.getElementById(
-                    "sidebar"
-                );
+        setConnectionStatus(
+            "Firebase SDK not loaded",
+            false
+        );
 
-            const overlay =
-                document.getElementById(
-                    "sidebarOverlay"
-                );
+        showReservationError(
+            "Firebase SDK is not loaded."
+        );
+
+        return;
+
+    }
 
 
-            if(
-                !menuBtn ||
-                !sidebar
-            ){
+    /* ======================================================
+       CHECK FIREBASE INITIALIZATION
+    ====================================================== */
 
-                return;
+    if(
+        !firebase.apps ||
+        firebase.apps.length === 0
+    ){
+
+        setConnectionStatus(
+            "Firebase not connected",
+            false
+        );
+
+        showReservationError(
+            "Firebase has not been initialized."
+        );
+
+        return;
+
+    }
+
+
+    /* ======================================================
+       INITIALIZE FIREBASE DATABASE
+    ====================================================== */
+
+    try{
+
+        reservationsRef =
+            firebase
+                .database()
+                .ref("reservations");
+
+
+        setConnectionStatus(
+            "Connected",
+            true
+        );
+
+
+        listenToReservations();
+
+
+    }catch(error){
+
+        console.error(
+            "Firebase initialization error:",
+            error
+        );
+
+
+        setConnectionStatus(
+            "Connection error",
+            false
+        );
+
+
+        showReservationError(
+            "Unable to connect to the reservation database."
+        );
+
+    }
+
+
+    /* ======================================================
+       EVENTS
+    ====================================================== */
+
+    setupReservationEvents();
+
+}
+
+
+/* ==========================================================
+   SETUP EVENTS
+========================================================== */
+
+function setupReservationEvents(){
+
+    /* ======================================================
+       SEARCH
+    ====================================================== */
+
+    const searchInput =
+        document.getElementById(
+            "reservationSearch"
+        );
+
+
+    if(searchInput){
+
+        searchInput.addEventListener(
+            "input",
+            function(){
+
+                applyReservationFilters();
 
             }
+        );
+
+    }
 
 
-            menuBtn.addEventListener(
-                "click",
-                function(){
+    /* ======================================================
+       STATUS FILTER
+    ====================================================== */
 
-                    sidebar.classList.toggle(
-                        "active"
-                    );
+    const statusFilter =
+        document.getElementById(
+            "statusFilter"
+        );
 
-                    if(overlay){
 
-                        overlay.classList.toggle(
-                            "active"
-                        );
+    if(statusFilter){
 
-                    }
+        statusFilter.addEventListener(
+            "change",
+            function(){
 
-                }
+                applyReservationFilters();
+
+            }
+        );
+
+    }
+
+
+    /* ======================================================
+       BRANCH FILTER
+    ====================================================== */
+
+    const branchFilter =
+        document.getElementById(
+            "branchFilter"
+        );
+
+
+    if(branchFilter){
+
+        branchFilter.addEventListener(
+            "change",
+            function(){
+
+                applyReservationFilters();
+
+            }
+        );
+
+    }
+
+
+    /* ======================================================
+       DATE FILTER
+    ====================================================== */
+
+    const dateFilter =
+        document.getElementById(
+            "dateFilter"
+        );
+
+
+    if(dateFilter){
+
+        dateFilter.addEventListener(
+            "change",
+            function(){
+
+                applyReservationFilters();
+
+            }
+        );
+
+    }
+
+
+    /* ======================================================
+       CLEAR FILTERS
+    ====================================================== */
+
+    const clearFilters =
+        document.getElementById(
+            "clearFilters"
+        );
+
+
+    if(clearFilters){
+
+        clearFilters.addEventListener(
+            "click",
+            clearReservationFilters
+        );
+
+    }
+
+
+    /* ======================================================
+       REFRESH
+    ====================================================== */
+
+    const refreshButton =
+        document.getElementById(
+            "refreshReservations"
+        );
+
+
+    if(refreshButton){
+
+        refreshButton.addEventListener(
+            "click",
+            function(){
+
+                applyReservationFilters();
+
+            }
+        );
+
+    }
+
+
+    /* ======================================================
+       MODAL CLOSE
+    ====================================================== */
+
+    const closeModal =
+        document.getElementById(
+            "closeReservationModal"
+        );
+
+
+    if(closeModal){
+
+        closeModal.addEventListener(
+            "click",
+            closeReservationModal
+        );
+
+    }
+
+
+    /* ======================================================
+       MODAL OVERLAY
+    ====================================================== */
+
+    const modal =
+        document.getElementById(
+            "reservationModal"
+        );
+
+
+    if(modal){
+
+        const overlay =
+            modal.querySelector(
+                ".modal-overlay"
             );
 
 
-            if(overlay){
+        if(overlay){
 
-                overlay.addEventListener(
-                    "click",
-                    function(){
+            overlay.addEventListener(
+                "click",
+                closeReservationModal
+            );
 
-                        sidebar.classList.remove(
-                            "active"
-                        );
+        }
 
-                        overlay.classList.remove(
-                            "active"
-                        );
+    }
 
-                    }
-                );
+
+    /* ======================================================
+       ESC KEY
+    ====================================================== */
+
+    document.addEventListener(
+        "keydown",
+        function(event){
+
+            if(
+                event.key ===
+                "Escape"
+            ){
+
+                closeReservationModal();
 
             }
 
@@ -329,71 +355,92 @@ function setupSidebar(){
 }
 
 
-/* ==========================================
-   LOAD RESERVATIONS
-========================================== */
+/* ==========================================================
+   LISTEN TO RESERVATIONS
+========================================================== */
 
-function loadReservations(){
+function listenToReservations(){
 
-    loadingState.style.display =
-        "block";
+    if(!reservationsRef){
 
-    tableWrapper.style.display =
-        "none";
+        return;
 
-    reservationCards.style.display =
-        "none";
+    }
 
 
-    const reservationRef =
-        collection(
-            db,
-            RESERVATION_COLLECTION
-        );
+    reservationsRef.on(
 
+        "value",
 
-    onSnapshot(
-        reservationRef,
         function(snapshot){
 
-            reservations =
-                snapshot.docs.map(
-                    function(item){
+            reservations = [];
 
-                        return {
 
-                            id:
-                                item.id,
+            snapshot.forEach(
+                function(childSnapshot){
 
-                            ...item.data()
+                    const data =
+                        childSnapshot.val();
 
-                        };
+
+                    if(!data){
+
+                        return;
 
                     }
-                );
 
 
-            reservations.sort(
-                function(a,b){
+                    reservations.push({
 
-                    return getDateValue(b)
-                        -
-                        getDateValue(a);
+                        key:
+                            childSnapshot.key,
+
+                        ...data
+
+                    });
 
                 }
             );
 
 
-            populateBranches();
+            /* ==============================================
+               SORT BY DATE / TIME
+            ============================================== */
+
+            reservations.sort(
+                function(a, b){
+
+                    const dateA =
+                        `${a.date || ""} ${a.time || ""}`;
+
+                    const dateB =
+                        `${b.date || ""} ${b.time || ""}`;
+
+
+                    return dateA.localeCompare(
+                        dateB
+                    );
+
+                }
+            );
+
+
+            filteredReservations =
+                [...reservations];
+
 
             updateStatistics();
 
-            applyFilters();
+            applyReservationFilters();
 
-            loadingState.style.display =
-                "none";
+            setConnectionStatus(
+                "Connected",
+                true
+            );
 
         },
+
         function(error){
 
             console.error(
@@ -402,282 +449,211 @@ function loadReservations(){
             );
 
 
-            loadingState.style.display =
-                "none";
+            setConnectionStatus(
+                "Database error",
+                false
+            );
 
 
-            tableWrapper.style.display =
-                "none";
-
-
-            reservationCards.style.display =
-                "none";
-
-
-            emptyState.style.display =
-                "block";
-
-
-            emptyState.innerHTML = `
-
-                <span class="material-icons">
-                    error_outline
-                </span>
-
-                <h3>
-                    Unable to Load Reservations
-                </h3>
-
-                <p>
-                    Please check your Firebase
-                    connection and Firestore permissions.
-                </p>
-
-            `;
+            showReservationError(
+                "Unable to load reservations."
+            );
 
         }
+
     );
 
 }
 
 
-/* ==========================================
-   FILTER SETUP
-========================================== */
+/* ==========================================================
+   UPDATE STATISTICS
+========================================================== */
 
-function setupFilters(){
+function updateStatistics(){
 
-    if(searchInput){
+    const pending =
+        reservations.filter(
+            function(item){
 
-        searchInput.addEventListener(
-            "input",
-            applyFilters
-        );
-
-    }
-
-
-    if(statusFilter){
-
-        statusFilter.addEventListener(
-            "change",
-            applyFilters
-        );
-
-    }
-
-
-    if(branchFilter){
-
-        branchFilter.addEventListener(
-            "change",
-            applyFilters
-        );
-
-    }
-
-
-    if(dateFilter){
-
-        dateFilter.addEventListener(
-            "change",
-            applyFilters
-        );
-
-    }
-
-
-    if(clearFiltersBtn){
-
-        clearFiltersBtn.addEventListener(
-            "click",
-            function(){
-
-                searchInput.value =
-                    "";
-
-                statusFilter.value =
-                    "all";
-
-                branchFilter.value =
-                    "all";
-
-                dateFilter.value =
-                    "";
-
-                applyFilters();
+                return normalizeStatus(
+                    item.status
+                ) === "Pending";
 
             }
-        );
-
-    }
+        ).length;
 
 
-    if(refreshBtn){
+    const confirmed =
+        reservations.filter(
+            function(item){
 
-        refreshBtn.addEventListener(
-            "click",
-            function(){
-
-                refreshBtn.disabled =
-                    true;
-
-
-                setTimeout(
-                    function(){
-
-                        refreshBtn.disabled =
-                            false;
-
-                        applyFilters();
-
-                    },
-                    300
-                );
+                return normalizeStatus(
+                    item.status
+                ) === "Confirmed";
 
             }
+        ).length;
+
+
+    const total =
+        reservations.length;
+
+
+    const today =
+        getTodayString();
+
+
+    const todayCount =
+        reservations.filter(
+            function(item){
+
+                return item.date === today;
+
+            }
+        ).length;
+
+
+    setElementText(
+        "pendingCount",
+        pending
+    );
+
+
+    setElementText(
+        "confirmedCount",
+        confirmed
+    );
+
+
+    setElementText(
+        "todayCount",
+        todayCount
+    );
+
+
+    setElementText(
+        "totalCount",
+        total
+    );
+
+
+    /* ======================================================
+       SIDEBAR BADGE
+    ====================================================== */
+
+    const badge =
+        document.getElementById(
+            "reservationBadge"
         );
+
+
+    if(badge){
+
+        badge.textContent =
+            pending;
+
+        badge.style.display =
+            pending > 0
+                ? "inline-flex"
+                : "none";
 
     }
 
 }
 
 
-/* ==========================================
+/* ==========================================================
    APPLY FILTERS
-========================================== */
+========================================================== */
 
-function applyFilters(){
+function applyReservationFilters(){
+
+    const searchInput =
+        document.getElementById(
+            "reservationSearch"
+        );
+
+
+    const statusFilter =
+        document.getElementById(
+            "statusFilter"
+        );
+
+
+    const branchFilter =
+        document.getElementById(
+            "branchFilter"
+        );
+
+
+    const dateFilter =
+        document.getElementById(
+            "dateFilter"
+        );
+
 
     const search =
-        (
-            searchInput.value ||
-            ""
-        )
-        .trim()
-        .toLowerCase();
+        searchInput
+            ? searchInput.value
+                .trim()
+                .toLowerCase()
+            : "";
 
 
-    const status =
-        (
-            statusFilter.value ||
-            "all"
-        )
-        .toLowerCase();
+    const selectedStatus =
+        statusFilter
+            ? statusFilter.value
+            : "all";
 
 
-    const branch =
-        (
-            branchFilter.value ||
-            "all"
-        )
-        .toLowerCase();
+    const selectedBranch =
+        branchFilter
+            ? branchFilter.value
+            : "all";
 
 
     const selectedDate =
-        dateFilter.value ||
-        "";
+        dateFilter
+            ? dateFilter.value
+            : "";
 
 
     filteredReservations =
         reservations.filter(
             function(item){
 
-                const name =
-                    getValue(
-                        item,
-                        [
-                            "fullname",
-                            "fullName",
-                            "name",
-                            "customerName",
-                            "customer_name"
-                        ]
-                    );
+                /* ==========================================
+                   SEARCH
+                ========================================== */
 
+                const searchableText = [
 
-                const mobile =
-                    getValue(
-                        item,
-                        [
-                            "mobile",
-                            "phone",
-                            "contact",
-                            "contactNumber"
-                        ]
-                    );
+                    item.reservationId,
 
+                    item.key,
 
-                const email =
-                    getValue(
-                        item,
-                        [
-                            "email",
-                            "emailAddress"
-                        ]
-                    );
+                    item.fullname,
 
+                    item.mobile,
 
-                const reservationNumber =
-                    getValue(
-                        item,
-                        [
-                            "reservationNumber",
-                            "reservationNo",
-                            "reservation_no",
-                            "reference",
-                            "referenceNumber"
-                        ]
-                    );
+                    item.email,
 
+                    item.branch,
 
-                const itemBranch =
-                    getValue(
-                        item,
-                        [
-                            "branch",
-                            "branchName",
-                            "location"
-                        ]
-                    );
+                    item.date,
 
+                    item.time
 
-                const itemStatus =
-                    normalizeStatus(
-                        getValue(
-                            item,
-                            [
-                                "status",
-                                "reservationStatus"
-                            ]
-                        )
-                    );
-
-
-                const itemDate =
-                    getReservationDate(
-                        item
-                    );
-
-
-                const searchable =
-                    (
-                        name +
-                        " " +
-                        mobile +
-                        " " +
-                        email +
-                        " " +
-                        reservationNumber +
-                        " " +
-                        itemBranch
-                    )
-                    .toLowerCase();
+                ]
+                .filter(Boolean)
+                .join(" ")
+                .toLowerCase();
 
 
                 if(
                     search &&
-                    !searchable.includes(
+                    !searchableText.includes(
                         search
                     )
                 ){
@@ -687,30 +663,58 @@ function applyFilters(){
                 }
 
 
+                /* ==========================================
+                   STATUS
+                ========================================== */
+
                 if(
-                    status !== "all" &&
-                    itemStatus !== status
+                    selectedStatus !==
+                    "all"
                 ){
 
-                    return false;
+                    if(
+                        normalizeStatus(
+                            item.status
+                        ) !==
+                        selectedStatus
+                    ){
+
+                        return false;
+
+                    }
 
                 }
 
 
+                /* ==========================================
+                   BRANCH
+                ========================================== */
+
                 if(
-                    branch !== "all" &&
-                    itemBranch.toLowerCase()
-                        !== branch
+                    selectedBranch !==
+                    "all"
                 ){
 
-                    return false;
+                    if(
+                        item.branch !==
+                        selectedBranch
+                    ){
+
+                        return false;
+
+                    }
 
                 }
 
+
+                /* ==========================================
+                   DATE
+                ========================================== */
 
                 if(
                     selectedDate &&
-                    itemDate !== selectedDate
+                    item.date !==
+                    selectedDate
                 ){
 
                     return false;
@@ -729,1221 +733,464 @@ function applyFilters(){
 }
 
 
-/* ==========================================
-   RENDER
-========================================== */
+/* ==========================================================
+   RENDER RESERVATIONS
+========================================================== */
 
 function renderReservations(){
 
-    tableBody.innerHTML =
-        "";
+    renderDesktopTable();
 
-    reservationCards.innerHTML =
-        "";
+    renderMobileCards();
 
 
-    resultCount.textContent =
-        filteredReservations.length +
-        (
-            filteredReservations.length === 1
-                ? " reservation"
-                : " reservations"
+    const resultCount =
+        document.getElementById(
+            "resultCount"
         );
 
 
-    if(
-        filteredReservations.length === 0
-    ){
+    if(resultCount){
 
-        tableWrapper.style.display =
-            "none";
+        const count =
+            filteredReservations.length;
 
-        reservationCards.style.display =
-            "none";
 
-        emptyState.style.display =
-            "block";
+        resultCount.textContent =
+            `${count} reservation${count === 1 ? "" : "s"}`;
+
+    }
+
+}
+
+
+/* ==========================================================
+   RENDER DESKTOP TABLE
+========================================================== */
+
+function renderDesktopTable(){
+
+    const tableBody =
+        document.getElementById(
+            "reservationTableBody"
+        );
+
+
+    if(!tableBody){
 
         return;
 
     }
 
 
-    emptyState.style.display =
-        "none";
-
-
-    renderTable();
-
-    renderCards();
-
-
     if(
-        window.innerWidth <= 650
+        filteredReservations.length ===
+        0
     ){
 
-        tableWrapper.style.display =
-            "none";
+        tableBody.innerHTML = `
 
-        reservationCards.style.display =
-            "block";
+            <tr>
 
-    }else{
+                <td
+                    colspan="8"
+                    class="loading-row"
+                >
 
-        tableWrapper.style.display =
-            "block";
+                    <div class="empty-state">
 
-        reservationCards.style.display =
-            "none";
+                        <span class="material-icons">
+                            event_busy
+                        </span>
+
+                        <strong>
+                            No reservations found
+                        </strong>
+
+                        <span>
+                            Try changing your search or filters.
+                        </span>
+
+                    </div>
+
+                </td>
+
+            </tr>
+
+        `;
+
+        return;
 
     }
 
-}
 
+    tableBody.innerHTML =
+        filteredReservations
+            .map(
+                function(item){
 
-/* ==========================================
-   RENDER TABLE
-========================================== */
-
-function renderTable(){
-
-    filteredReservations.forEach(
-        function(item){
-
-            const row =
-                document.createElement(
-                    "tr"
-                );
-
-
-            const reservationNumber =
-                escapeHtml(
-                    getReservationNumber(
+                    return createReservationTableRow(
                         item
-                    )
-                );
-
-
-            const name =
-                escapeHtml(
-                    getCustomerName(
-                        item
-                    )
-                );
-
-
-            const mobile =
-                escapeHtml(
-                    getMobile(
-                        item
-                    )
-                );
-
-
-            const branch =
-                escapeHtml(
-                    getBranch(
-                        item
-                    )
-                );
-
-
-            const date =
-                escapeHtml(
-                    formatReservationDate(
-                        item
-                    )
-                );
-
-
-            const time =
-                escapeHtml(
-                    getTime(
-                        item
-                    )
-                );
-
-
-            const guests =
-                escapeHtml(
-                    getGuests(
-                        item
-                    )
-                );
-
-
-            const status =
-                normalizeStatus(
-                    getStatus(
-                        item
-                    )
-                );
-
-
-            row.innerHTML = `
-
-                <td>
-
-                    <div class="reservation-number">
-                        ${reservationNumber}
-                    </div>
-
-                </td>
-
-
-                <td>
-
-                    <div class="customer-name">
-                        ${name}
-                    </div>
-
-                    <span class="customer-mobile">
-                        ${mobile}
-                    </span>
-
-                </td>
-
-
-                <td>
-
-                    <span class="branch-text">
-                        ${branch}
-                    </span>
-
-                </td>
-
-
-                <td>
-                    ${date}
-                </td>
-
-
-                <td>
-                    ${time}
-                </td>
-
-
-                <td>
-
-                    <span class="guests-text">
-                        ${guests}
-                    </span>
-
-                </td>
-
-
-                <td>
-
-                    ${getStatusBadge(status)}
-
-                </td>
-
-
-                <td>
-
-                    <button
-                        type="button"
-                        class="view-reservation-btn"
-                        data-id="${escapeHtml(item.id)}">
-
-                        <span class="material-icons">
-                            visibility
-                        </span>
-
-                        View
-
-                    </button>
-
-                </td>
-
-            `;
-
-
-            tableBody.appendChild(
-                row
-            );
-
-        }
-    );
-
-
-    bindViewButtons(
-        tableBody
-    );
-
-}
-
-
-/* ==========================================
-   RENDER MOBILE CARDS
-========================================== */
-
-function renderCards(){
-
-    filteredReservations.forEach(
-        function(item){
-
-            const card =
-                document.createElement(
-                    "div"
-                );
-
-
-            card.className =
-                "reservation-card";
-
-
-            const status =
-                normalizeStatus(
-                    getStatus(
-                        item
-                    )
-                );
-
-
-            card.innerHTML = `
-
-                <div
-                    class="reservation-card-top">
-
-                    <div>
-
-                        <div
-                            class="reservation-card-number">
-
-                            ${escapeHtml(
-                                getReservationNumber(item)
-                            )}
-
-                        </div>
-
-
-                        <div
-                            class="reservation-card-name">
-
-                            ${escapeHtml(
-                                getCustomerName(item)
-                            )}
-
-                        </div>
-
-                    </div>
-
-
-                    ${getStatusBadge(status)}
-
-                </div>
-
-
-                <div
-                    class="reservation-card-info">
-
-
-                    <div
-                        class="reservation-info-item">
-
-                        <span>
-                            Branch
-                        </span>
-
-                        <strong>
-                            ${escapeHtml(
-                                getBranch(item)
-                            )}
-                        </strong>
-
-                    </div>
-
-
-                    <div
-                        class="reservation-info-item">
-
-                        <span>
-                            Guests
-                        </span>
-
-                        <strong>
-                            ${escapeHtml(
-                                getGuests(item)
-                            )}
-                        </strong>
-
-                    </div>
-
-
-                    <div
-                        class="reservation-info-item">
-
-                        <span>
-                            Date
-                        </span>
-
-                        <strong>
-                            ${escapeHtml(
-                                formatReservationDate(item)
-                            )}
-                        </strong>
-
-                    </div>
-
-
-                    <div
-                        class="reservation-info-item">
-
-                        <span>
-                            Time
-                        </span>
-
-                        <strong>
-                            ${escapeHtml(
-                                getTime(item)
-                            )}
-                        </strong>
-
-                    </div>
-
-
-                </div>
-
-
-                <button
-                    type="button"
-                    class="view-reservation-btn mobile-view-btn"
-                    data-id="${escapeHtml(item.id)}">
-
-                    <span class="material-icons">
-                        visibility
-                    </span>
-
-                    View Reservation
-
-                </button>
-
-            `;
-
-
-            reservationCards.appendChild(
-                card
-            );
-
-        }
-    );
-
-
-    bindViewButtons(
-        reservationCards
-    );
-
-}
-
-
-/* ==========================================
-   VIEW BUTTONS
-========================================== */
-
-function bindViewButtons(container){
-
-    const buttons =
-        container.querySelectorAll(
-            ".view-reservation-btn"
-        );
-
-
-    buttons.forEach(
-        function(button){
-
-            button.addEventListener(
-                "click",
-                function(){
-
-                    openReservation(
-                        button.dataset.id
                     );
 
                 }
-            );
+            )
+            .join("");
 
-        }
-    );
 
 }
 
 
-/* ==========================================
-   OPEN RESERVATION
-========================================== */
+/* ==========================================================
+   CREATE TABLE ROW
+========================================================== */
 
-function openReservation(id){
+function createReservationTableRow(
+    item
+){
 
-    const item =
-        reservations.find(
-            function(reservation){
-
-                return reservation.id === id;
-
-            }
-        );
-
-
-    if(!item){
-
-        return;
-
-    }
-
-
-    selectedReservation =
-        item;
-
-
-    modalReservationNumber.textContent =
+    const reservationNumber =
         getReservationNumber(
             item
         );
 
 
-    modalStatus.textContent =
+    const fullname =
+        escapeHTML(
+            item.fullname ||
+            "Unknown Customer"
+        );
+
+
+    const branch =
+        escapeHTML(
+            item.branch ||
+            "-"
+        );
+
+
+    const date =
+        formatDate(
+            item.date
+        );
+
+
+    const time =
+        formatTime(
+            item.time
+        );
+
+
+    const guests =
+        item.guests ||
+        "-";
+
+
+    const status =
         normalizeStatus(
-            getStatus(item)
+            item.status
         );
 
 
-    modalStatus.className =
-        "modal-status " +
-        getStatusClass(
-            getStatus(item)
+    return `
+
+        <tr>
+
+            <td>
+
+                <strong>
+                    ${reservationNumber}
+                </strong>
+
+            </td>
+
+
+            <td>
+
+                <strong>
+                    ${fullname}
+                </strong>
+
+                <div
+                    style="
+                        margin-top:3px;
+                        color:#6b7280;
+                        font-size:11px;
+                    "
+                >
+                    ${escapeHTML(item.mobile || "")}
+                </div>
+
+            </td>
+
+
+            <td>
+                ${branch}
+            </td>
+
+
+            <td>
+                ${date}
+            </td>
+
+
+            <td>
+                ${time}
+            </td>
+
+
+            <td>
+                ${escapeHTML(String(guests))}
+            </td>
+
+
+            <td>
+
+                ${createStatusBadge(status)}
+
+            </td>
+
+
+            <td>
+
+                ${createActionButtons(item)}
+
+            </td>
+
+        </tr>
+
+    `;
+
+}
+
+
+/* ==========================================================
+   RENDER MOBILE CARDS
+========================================================== */
+
+function renderMobileCards(){
+
+    const container =
+        document.getElementById(
+            "reservationCards"
         );
 
 
-    modalName.textContent =
-        getCustomerName(item);
-
-
-    modalMobile.textContent =
-        getMobile(item);
-
-
-    modalEmail.textContent =
-        getEmail(item);
-
-
-    modalBranch.textContent =
-        getBranch(item);
-
-
-    modalDate.textContent =
-        formatReservationDate(item);
-
-
-    modalTime.textContent =
-        getTime(item);
-
-
-    modalGuests.textContent =
-        getGuests(item);
-
-
-    modalReceived.textContent =
-        formatReceivedDate(item);
-
-
-    modalMessage.textContent =
-        getMessage(item);
-
-
-    updateActionButtons(
-        getStatus(item)
-    );
-
-
-    reservationModal.classList.add(
-        "show"
-    );
-
-
-    document.body.style.overflow =
-        "hidden";
-
-}
-
-
-/* ==========================================
-   CLOSE MODAL
-========================================== */
-
-function closeModal(){
-
-    reservationModal.classList.remove(
-        "show"
-    );
-
-
-    document.body.style.overflow =
-        "";
-
-    selectedReservation =
-        null;
-
-}
-
-
-function setupModal(){
-
-    closeModalBtn.addEventListener(
-        "click",
-        closeModal
-    );
-
-
-    modalBackdrop.addEventListener(
-        "click",
-        closeModal
-    );
-
-
-    document.addEventListener(
-        "keydown",
-        function(event){
-
-            if(
-                event.key === "Escape"
-            ){
-
-                closeModal();
-
-            }
-
-        }
-    );
-
-
-    confirmBtn.addEventListener(
-        "click",
-        function(){
-
-            updateReservationStatus(
-                "Confirmed"
-            );
-
-        }
-    );
-
-
-    arrivedBtn.addEventListener(
-        "click",
-        function(){
-
-            updateReservationStatus(
-                "Arrived"
-            );
-
-        }
-    );
-
-
-    cancelBtn.addEventListener(
-        "click",
-        function(){
-
-            updateReservationStatus(
-                "Cancelled"
-            );
-
-        }
-    );
-
-
-    noShowBtn.addEventListener(
-        "click",
-        function(){
-
-            updateReservationStatus(
-                "No Show"
-            );
-
-        }
-    );
-
-}
-
-
-/* ==========================================
-   UPDATE ACTION BUTTONS
-========================================== */
-
-function updateActionButtons(status){
-
-    const current =
-        normalizeStatus(
-            status
-        );
-
-
-    confirmBtn.style.display =
-        current === "pending"
-            ? "flex"
-            : "none";
-
-
-    arrivedBtn.style.display =
-        (
-            current === "confirmed"
-        )
-            ? "flex"
-            : "none";
-
-
-    cancelBtn.style.display =
-        (
-            current === "pending" ||
-            current === "confirmed"
-        )
-            ? "flex"
-            : "none";
-
-
-    noShowBtn.style.display =
-        current === "confirmed"
-            ? "flex"
-            : "none";
-
-}
-
-
-/* ==========================================
-   UPDATE FIRESTORE STATUS
-========================================== */
-
-async function updateReservationStatus(
-    newStatus
-){
-
-    if(
-        !selectedReservation
-    ){
+    if(!container){
 
         return;
 
     }
 
 
-    const id =
-        selectedReservation.id;
+    if(
+        filteredReservations.length ===
+        0
+    ){
 
+        container.innerHTML = `
 
-    try{
+            <div class="empty-state">
 
-        const reservationRef =
-            doc(
-                db,
-                RESERVATION_COLLECTION,
-                id
-            );
+                <span class="material-icons">
+                    event_busy
+                </span>
 
+                <strong>
+                    No reservations found
+                </strong>
 
-        await updateDoc(
-            reservationRef,
-            {
+                <span>
+                    Try changing your search or filters.
+                </span>
 
-                status:
-                    newStatus,
+            </div>
 
-                statusUpdatedAt:
-                    serverTimestamp()
+        `;
 
-            }
-        );
-
-
-        closeModal();
-
-
-    }catch(error){
-
-        console.error(
-            "Unable to update reservation:",
-            error
-        );
-
-
-        alert(
-            "Hindi ma-update ang reservation. I-check ang Firebase permissions."
-        );
+        return;
 
     }
 
-}
 
+    container.innerHTML =
+        filteredReservations
+            .map(
+                function(item){
 
-/* ==========================================
-   STATISTICS
-========================================== */
+                    return createReservationCard(
+                        item
+                    );
 
-function updateStatistics(){
-
-    const total =
-        reservations.length;
-
-
-    const pending =
-        reservations.filter(
-            function(item){
-
-                return normalizeStatus(
-                    getStatus(item)
-                ) === "pending";
-
-            }
-        ).length;
-
-
-    const confirmed =
-        reservations.filter(
-            function(item){
-
-                return normalizeStatus(
-                    getStatus(item)
-                ) === "confirmed";
-
-            }
-        ).length;
-
-
-    const today =
-        reservations.filter(
-            function(item){
-
-                return getReservationDate(
-                    item
-                ) === getToday();
-
-            }
-        ).length;
-
-
-    totalCount.textContent =
-        total;
-
-
-    pendingCount.textContent =
-        pending;
-
-
-    confirmedCount.textContent =
-        confirmed;
-
-
-    todayCount.textContent =
-        today;
+                }
+            )
+            .join("");
 
 }
 
 
-/* ==========================================
-   BRANCH FILTER
-========================================== */
+/* ==========================================================
+   CREATE MOBILE CARD
+========================================================== */
 
-function populateBranches(){
+function createReservationCard(
+    item
+){
 
-    const current =
-        branchFilter.value;
-
-
-    const branches =
-        new Set();
-
-
-    reservations.forEach(
-        function(item){
-
-            const branch =
-                getBranch(item);
+    const reservationNumber =
+        getReservationNumber(
+            item
+        );
 
 
-            if(branch){
-
-                branches.add(
-                    branch
-                );
-
-            }
-
-        }
-    );
+    const status =
+        normalizeStatus(
+            item.status
+        );
 
 
-    branchFilter.innerHTML = `
+    return `
 
-        <option value="all">
-            All Branches
-        </option>
+        <div class="reservation-card">
+
+            <div class="reservation-card-header">
+
+                <div>
+
+                    <div class="reservation-card-number">
+                        ${reservationNumber}
+                    </div>
+
+                    <div class="reservation-card-name">
+                        ${escapeHTML(
+                            item.fullname ||
+                            "Unknown Customer"
+                        )}
+                    </div>
+
+                </div>
+
+
+                ${createStatusBadge(status)}
+
+            </div>
+
+
+            <div class="reservation-card-info">
+
+
+                <div class="reservation-card-info-item">
+
+                    <span>
+                        Branch
+                    </span>
+
+                    <strong>
+                        ${escapeHTML(item.branch || "-")}
+                    </strong>
+
+                </div>
+
+
+                <div class="reservation-card-info-item">
+
+                    <span>
+                        Date
+                    </span>
+
+                    <strong>
+                        ${formatDate(item.date)}
+                    </strong>
+
+                </div>
+
+
+                <div class="reservation-card-info-item">
+
+                    <span>
+                        Time
+                    </span>
+
+                    <strong>
+                        ${formatTime(item.time)}
+                    </strong>
+
+                </div>
+
+
+                <div class="reservation-card-info-item">
+
+                    <span>
+                        Guests
+                    </span>
+
+                    <strong>
+                        ${escapeHTML(
+                            String(item.guests || "-")
+                        )}
+                    </strong>
+
+                </div>
+
+
+            </div>
+
+
+            <div class="reservation-card-actions">
+
+                <button
+                    type="button"
+                    class="reservation-action-button view"
+                    onclick="viewReservation('${escapeJS(item.key)}')"
+                >
+
+                    <span class="material-icons">
+                        visibility
+                    </span>
+
+                    View
+
+                </button>
+
+
+                ${createActionButtons(item)}
+
+            </div>
+
+        </div>
 
     `;
 
-
-    Array.from(
-        branches
-    )
-    .sort()
-    .forEach(
-        function(branch){
-
-            const option =
-                document.createElement(
-                    "option"
-                );
-
-
-            option.value =
-                branch;
-
-
-            option.textContent =
-                branch;
-
-
-            branchFilter.appendChild(
-                option
-            );
-
-        }
-    );
-
-
-    if(
-        Array.from(
-            branchFilter.options
-        )
-        .some(
-            function(option){
-
-                return option.value === current;
-
-            }
-        )
-    ){
-
-        branchFilter.value =
-            current;
-
-    }
-
 }
 
 
-/* ==========================================
-   HELPERS
-========================================== */
+/* ==========================================================
+   CREATE STATUS BADGE
+========================================================== */
 
-function getValue(
-    item,
-    keys
+function createStatusBadge(
+    status
 ){
 
-    for(
-        const key of keys
-    ){
-
-        if(
-            item[key] !== undefined &&
-            item[key] !== null &&
-            item[key] !== ""
-        ){
-
-            return String(
-                item[key]
+    const statusClass =
+        status
+            .toLowerCase()
+            .replace(
+                /\s+/g,
+                "-"
             );
-
-        }
-
-    }
-
-
-    return "";
-
-}
-
-
-function getCustomerName(item){
-
-    return (
-        getValue(
-            item,
-            [
-                "fullname",
-                "fullName",
-                "name",
-                "customerName",
-                "customer_name"
-            ]
-        )
-        ||
-        "Unknown Customer"
-    );
-
-}
-
-
-function getMobile(item){
-
-    return (
-        getValue(
-            item,
-            [
-                "mobile",
-                "phone",
-                "contact",
-                "contactNumber"
-            ]
-        )
-        ||
-        "—"
-    );
-
-}
-
-
-function getEmail(item){
-
-    return (
-        getValue(
-            item,
-            [
-                "email",
-                "emailAddress"
-            ]
-        )
-        ||
-        "—"
-    );
-
-}
-
-
-function getBranch(item){
-
-    return (
-        getValue(
-            item,
-            [
-                "branch",
-                "branchName",
-                "location"
-            ]
-        )
-        ||
-        "—"
-    );
-
-}
-
-
-function getGuests(item){
-
-    return (
-        getValue(
-            item,
-            [
-                "guests",
-                "guestCount",
-                "numberOfGuests",
-                "pax"
-            ]
-        )
-        ||
-        "—"
-    );
-
-}
-
-
-function getTime(item){
-
-    return (
-        getValue(
-            item,
-            [
-                "time",
-                "reservationTime",
-                "bookingTime"
-            ]
-        )
-        ||
-        "—"
-    );
-
-}
-
-
-function getMessage(item){
-
-    return (
-        getValue(
-            item,
-            [
-                "message",
-                "specialRequest",
-                "specialRequests",
-                "notes",
-                "request"
-            ]
-        )
-        ||
-        "No message."
-    );
-
-}
-
-
-function getStatus(item){
-
-    return (
-        getValue(
-            item,
-            [
-                "status",
-                "reservationStatus"
-            ]
-        )
-        ||
-        "Pending"
-    );
-
-}
-
-
-function getReservationNumber(item){
-
-    return (
-        getValue(
-            item,
-            [
-                "reservationNumber",
-                "reservationNo",
-                "reservation_no",
-                "reference",
-                "referenceNumber"
-            ]
-        )
-        ||
-        `RES-${item.id.substring(0,8).toUpperCase()}`
-    );
-
-}
-
-
-function normalizeStatus(status){
-
-    return String(
-        status || "pending"
-    )
-    .trim()
-    .toLowerCase();
-
-}
-
-
-function getStatusClass(status){
-
-    const normalized =
-        normalizeStatus(
-            status
-        );
-
-
-    if(
-        normalized === "confirmed"
-    ){
-
-        return "status-confirmed";
-
-    }
-
-
-    if(
-        normalized === "arrived"
-    ){
-
-        return "status-arrived";
-
-    }
-
-
-    if(
-        normalized === "cancelled"
-    ){
-
-        return "status-cancelled";
-
-    }
-
-
-    if(
-        normalized === "no show"
-    ){
-
-        return "status-no-show";
-
-    }
-
-
-    return "status-pending";
-
-}
-
-
-function getStatusBadge(status){
-
-    const normalized =
-        normalizeStatus(
-            status
-        );
-
-
-    let label =
-        "Pending";
-
-
-    if(
-        normalized === "confirmed"
-    ){
-
-        label =
-            "Confirmed";
-
-    }
-    else if(
-        normalized === "arrived"
-    ){
-
-        label =
-            "Arrived";
-
-    }
-    else if(
-        normalized === "cancelled"
-    ){
-
-        label =
-            "Cancelled";
-
-    }
-    else if(
-        normalized === "no show"
-    ){
-
-        label =
-            "No Show";
-
-    }
 
 
     return `
 
         <span
-            class="status-badge ${getStatusClass(normalized)}">
+            class="
+                reservation-status-badge
+                ${statusClass}
+            "
+        >
 
-            ${label}
+            ${escapeHTML(status)}
 
         </span>
 
@@ -1952,63 +1199,959 @@ function getStatusBadge(status){
 }
 
 
-/* ==========================================
-   RESERVATION DATE
-========================================== */
+/* ==========================================================
+   CREATE ACTION BUTTONS
+========================================================== */
 
-function getReservationDate(item){
+function createActionButtons(
+    item
+){
 
-    const value =
-        getValue(
-            item,
-            [
-                "date",
-                "reservationDate",
-                "bookingDate"
-            ]
+    const status =
+        normalizeStatus(
+            item.status
         );
 
 
-    if(!value){
+    let buttons = `
 
-        return "";
+        <button
+            type="button"
+            class="reservation-action-button view"
+            onclick="viewReservation('${escapeJS(item.key)}')"
+            title="View Reservation"
+        >
+
+            <span class="material-icons">
+                visibility
+            </span>
+
+        </button>
+
+    `;
+
+
+    if(status === "Pending"){
+
+        buttons += `
+
+            <button
+                type="button"
+                class="reservation-action-button confirm"
+                onclick="updateReservationStatus(
+                    '${escapeJS(item.key)}',
+                    'Confirmed'
+                )"
+                title="Confirm"
+            >
+
+                <span class="material-icons">
+                    check
+                </span>
+
+            </button>
+
+
+            <button
+                type="button"
+                class="reservation-action-button cancel"
+                onclick="updateReservationStatus(
+                    '${escapeJS(item.key)}',
+                    'Cancelled'
+                )"
+                title="Cancel"
+            >
+
+                <span class="material-icons">
+                    close
+                </span>
+
+            </button>
+
+        `;
+
+    }
+
+
+    if(status === "Confirmed"){
+
+        buttons += `
+
+            <button
+                type="button"
+                class="reservation-action-button arrived"
+                onclick="updateReservationStatus(
+                    '${escapeJS(item.key)}',
+                    'Arrived'
+                )"
+                title="Mark Arrived"
+            >
+
+                <span class="material-icons">
+                    how_to_reg
+                </span>
+
+            </button>
+
+
+            <button
+                type="button"
+                class="reservation-action-button no-show"
+                onclick="updateReservationStatus(
+                    '${escapeJS(item.key)}',
+                    'No Show'
+                )"
+                title="No Show"
+            >
+
+                <span class="material-icons">
+                    person_off
+                </span>
+
+            </button>
+
+        `;
+
+    }
+
+
+    return `
+
+        <div class="reservation-action-buttons">
+
+            ${buttons}
+
+        </div>
+
+    `;
+
+}
+
+
+/* ==========================================================
+   VIEW RESERVATION
+========================================================== */
+
+function viewReservation(
+    reservationKey
+){
+
+    const reservation =
+        reservations.find(
+            function(item){
+
+                return item.key ===
+                    reservationKey;
+
+            }
+        );
+
+
+    if(!reservation){
+
+        return;
+
+    }
+
+
+    const modal =
+        document.getElementById(
+            "reservationModal"
+        );
+
+
+    const modalTitle =
+        document.getElementById(
+            "reservationModalTitle"
+        );
+
+
+    const modalBody =
+        document.getElementById(
+            "reservationModalBody"
+        );
+
+
+    const modalActions =
+        document.getElementById(
+            "reservationModalActions"
+        );
+
+
+    if(
+        !modal ||
+        !modalTitle ||
+        !modalBody ||
+        !modalActions
+    ){
+
+        return;
+
+    }
+
+
+    modalTitle.textContent =
+        getReservationNumber(
+            reservation
+        );
+
+
+    modalBody.innerHTML = `
+
+        <div class="reservation-detail-grid">
+
+
+            <div class="reservation-detail-item">
+
+                <span class="label">
+                    Customer Name
+                </span>
+
+                <span class="value">
+                    ${escapeHTML(
+                        reservation.fullname ||
+                        "-"
+                    )}
+                </span>
+
+            </div>
+
+
+            <div class="reservation-detail-item">
+
+                <span class="label">
+                    Mobile Number
+                </span>
+
+                <span class="value">
+                    ${escapeHTML(
+                        reservation.mobile ||
+                        "-"
+                    )}
+                </span>
+
+            </div>
+
+
+            <div class="reservation-detail-item">
+
+                <span class="label">
+                    Email
+                </span>
+
+                <span class="value">
+                    ${escapeHTML(
+                        reservation.email ||
+                        "-"
+                    )}
+                </span>
+
+            </div>
+
+
+            <div class="reservation-detail-item">
+
+                <span class="label">
+                    Branch
+                </span>
+
+                <span class="value">
+                    ${escapeHTML(
+                        reservation.branch ||
+                        "-"
+                    )}
+                </span>
+
+            </div>
+
+
+            <div class="reservation-detail-item">
+
+                <span class="label">
+                    Reservation Date
+                </span>
+
+                <span class="value">
+                    ${formatDate(
+                        reservation.date
+                    )}
+                </span>
+
+            </div>
+
+
+            <div class="reservation-detail-item">
+
+                <span class="label">
+                    Reservation Time
+                </span>
+
+                <span class="value">
+                    ${formatTime(
+                        reservation.time
+                    )}
+                </span>
+
+            </div>
+
+
+            <div class="reservation-detail-item">
+
+                <span class="label">
+                    Number of Guests
+                </span>
+
+                <span class="value">
+                    ${escapeHTML(
+                        String(
+                            reservation.guests ||
+                            "-"
+                        )
+                    )}
+                </span>
+
+            </div>
+
+
+            <div class="reservation-detail-item">
+
+                <span class="label">
+                    Status
+                </span>
+
+                <span class="value">
+
+                    ${createStatusBadge(
+                        normalizeStatus(
+                            reservation.status
+                        )
+                    )}
+
+                </span>
+
+            </div>
+
+
+            <div class="reservation-detail-item full">
+
+                <span class="label">
+                    Customer Message
+                </span>
+
+                <span class="value">
+                    ${escapeHTML(
+                        reservation.message ||
+                        "No message provided."
+                    )}
+                </span>
+
+            </div>
+
+
+            <div class="reservation-detail-item">
+
+                <span class="label">
+                    Created
+                </span>
+
+                <span class="value">
+                    ${formatCreatedAt(
+                        reservation
+                    )}
+                </span>
+
+            </div>
+
+
+            <div class="reservation-detail-item">
+
+                <span class="label">
+                    Reservation ID
+                </span>
+
+                <span class="value">
+                    ${escapeHTML(
+                        reservation.reservationId ||
+                        reservation.key ||
+                        "-"
+                    )}
+                </span>
+
+            </div>
+
+
+        </div>
+
+    `;
+
+
+    modalActions.innerHTML =
+        createModalActions(
+            reservation
+        );
+
+
+    modal.classList.add(
+        "active"
+    );
+
+
+    modal.setAttribute(
+        "aria-hidden",
+        "false"
+    );
+
+}
+
+
+/* ==========================================================
+   CREATE MODAL ACTIONS
+========================================================== */
+
+function createModalActions(
+    item
+){
+
+    const status =
+        normalizeStatus(
+            item.status
+        );
+
+
+    let html = "";
+
+
+    if(status === "Pending"){
+
+        html += `
+
+            <button
+                type="button"
+                class="modal-action-button confirm"
+                onclick="updateReservationStatus(
+                    '${escapeJS(item.key)}',
+                    'Confirmed'
+                )"
+            >
+
+                <span class="material-icons">
+                    check
+                </span>
+
+                Confirm
+
+            </button>
+
+
+            <button
+                type="button"
+                class="modal-action-button cancel"
+                onclick="updateReservationStatus(
+                    '${escapeJS(item.key)}',
+                    'Cancelled'
+                )"
+            >
+
+                <span class="material-icons">
+                    close
+                </span>
+
+                Cancel
+
+            </button>
+
+        `;
+
+    }
+
+
+    if(status === "Confirmed"){
+
+        html += `
+
+            <button
+                type="button"
+                class="modal-action-button arrived"
+                onclick="updateReservationStatus(
+                    '${escapeJS(item.key)}',
+                    'Arrived'
+                )"
+            >
+
+                <span class="material-icons">
+                    how_to_reg
+                </span>
+
+                Arrived
+
+            </button>
+
+
+            <button
+                type="button"
+                class="modal-action-button no-show"
+                onclick="updateReservationStatus(
+                    '${escapeJS(item.key)}',
+                    'No Show'
+                )"
+            >
+
+                <span class="material-icons">
+                    person_off
+                </span>
+
+                No Show
+
+            </button>
+
+        `;
+
+    }
+
+
+    html += `
+
+        <button
+            type="button"
+            class="modal-action-button close"
+            onclick="closeReservationModal()"
+        >
+
+            Close
+
+        </button>
+
+    `;
+
+
+    return html;
+
+}
+
+
+/* ==========================================================
+   UPDATE RESERVATION STATUS
+========================================================== */
+
+async function updateReservationStatus(
+    reservationKey,
+    newStatus
+){
+
+    if(
+        !reservationKey ||
+        !newStatus
+    ){
+
+        return;
+
+    }
+
+
+    const reservation =
+        reservations.find(
+            function(item){
+
+                return item.key ===
+                    reservationKey;
+
+            }
+        );
+
+
+    if(!reservation){
+
+        return;
+
+    }
+
+
+    const customerName =
+        reservation.fullname ||
+        "this customer";
+
+
+    const confirmed =
+        window.confirm(
+            `Change reservation status for ${customerName} to "${newStatus}"?`
+        );
+
+
+    if(!confirmed){
+
+        return;
+
+    }
+
+
+    try{
+
+        await firebase
+            .database()
+            .ref(
+                "reservations/" +
+                reservationKey
+            )
+            .update({
+
+                status:
+                    newStatus,
+
+                updatedAt:
+                    new Date()
+                        .toISOString(),
+
+                updatedTimestamp:
+                    firebase
+                        .database
+                        .ServerValue
+                        .TIMESTAMP
+
+            });
+
+
+        closeReservationModal();
+
+
+    }catch(error){
+
+        console.error(
+            "Status update error:",
+            error
+        );
+
+
+        alert(
+            "Unable to update reservation status. Please try again."
+        );
+
+    }
+
+}
+
+
+/* ==========================================================
+   CLEAR FILTERS
+========================================================== */
+
+function clearReservationFilters(){
+
+    const searchInput =
+        document.getElementById(
+            "reservationSearch"
+        );
+
+
+    const statusFilter =
+        document.getElementById(
+            "statusFilter"
+        );
+
+
+    const branchFilter =
+        document.getElementById(
+            "branchFilter"
+        );
+
+
+    const dateFilter =
+        document.getElementById(
+            "dateFilter"
+        );
+
+
+    if(searchInput){
+
+        searchInput.value =
+            "";
+
+    }
+
+
+    if(statusFilter){
+
+        statusFilter.value =
+            "all";
+
+    }
+
+
+    if(branchFilter){
+
+        branchFilter.value =
+            "all";
+
+    }
+
+
+    if(dateFilter){
+
+        dateFilter.value =
+            "";
+
+    }
+
+
+    applyReservationFilters();
+
+}
+
+
+/* ==========================================================
+   CLOSE MODAL
+========================================================== */
+
+function closeReservationModal(){
+
+    const modal =
+        document.getElementById(
+            "reservationModal"
+        );
+
+
+    if(!modal){
+
+        return;
+
+    }
+
+
+    modal.classList.remove(
+        "active"
+    );
+
+
+    modal.setAttribute(
+        "aria-hidden",
+        "true"
+    );
+
+}
+
+
+/* ==========================================================
+   CONNECTION STATUS
+========================================================== */
+
+function setConnectionStatus(
+    message,
+    connected
+){
+
+    const element =
+        document.getElementById(
+            "connectionStatus"
+        );
+
+
+    if(!element){
+
+        return;
+
+    }
+
+
+    element.innerHTML = `
+
+        <span
+            class="status-dot"
+            style="
+                background:
+                ${connected
+                    ? "#16a34a"
+                    : "#dc2626"};
+            "
+        ></span>
+
+        ${escapeHTML(message)}
+
+    `;
+
+}
+
+
+/* ==========================================================
+   SHOW ERROR
+========================================================== */
+
+function showReservationError(
+    message
+){
+
+    const tableBody =
+        document.getElementById(
+            "reservationTableBody"
+        );
+
+
+    const cards =
+        document.getElementById(
+            "reservationCards"
+        );
+
+
+    if(tableBody){
+
+        tableBody.innerHTML = `
+
+            <tr>
+
+                <td
+                    colspan="8"
+                    class="loading-row"
+                >
+
+                    <div class="empty-state">
+
+                        <span class="material-icons">
+                            cloud_off
+                        </span>
+
+                        <strong>
+                            Unable to load reservations
+                        </strong>
+
+                        <span>
+                            ${escapeHTML(message)}
+                        </span>
+
+                    </div>
+
+                </td>
+
+            </tr>
+
+        `;
+
+    }
+
+
+    if(cards){
+
+        cards.innerHTML = `
+
+            <div class="empty-state">
+
+                <span class="material-icons">
+                    cloud_off
+                </span>
+
+                <strong>
+                    Unable to load reservations
+                </strong>
+
+                <span>
+                    ${escapeHTML(message)}
+                </span>
+
+            </div>
+
+        `;
+
+    }
+
+}
+
+
+/* ==========================================================
+   NORMALIZE STATUS
+========================================================== */
+
+function normalizeStatus(
+    status
+){
+
+    const value =
+        String(
+            status ||
+            "Pending"
+        )
+        .trim();
+
+
+    const knownStatuses = [
+
+        "Pending",
+        "Confirmed",
+        "Arrived",
+        "Cancelled",
+        "No Show"
+
+    ];
+
+
+    const found =
+        knownStatuses.find(
+            function(item){
+
+                return item.toLowerCase() ===
+                    value.toLowerCase();
+
+            }
+        );
+
+
+    return found ||
+        "Pending";
+
+}
+
+
+/* ==========================================================
+   GET RESERVATION NUMBER
+========================================================== */
+
+function getReservationNumber(
+    item
+){
+
+    if(
+        item &&
+        item.reservationId
+    ){
+
+        return escapeHTML(
+            item.reservationId
+        );
 
     }
 
 
     if(
-        value.includes("T")
+        item &&
+        item.key
     ){
 
-        return value
-            .split("T")[0];
+        return escapeHTML(
+            item.key
+        );
 
     }
 
 
-    return value;
+    return "Reservation";
 
 }
 
 
-function formatReservationDate(item){
+/* ==========================================================
+   FORMAT DATE
+========================================================== */
 
-    const value =
-        getReservationDate(
-            item
-        );
-
+function formatDate(
+    value
+){
 
     if(!value){
 
-        return "—";
+        return "-";
 
     }
 
 
     const date =
         new Date(
-            value + "T00:00:00"
+            `${value}T00:00:00`
         );
 
 
@@ -2018,7 +2161,9 @@ function formatReservationDate(item){
         )
     ){
 
-        return value;
+        return escapeHTML(
+            value
+        );
 
     }
 
@@ -2027,9 +2172,14 @@ function formatReservationDate(item){
         "en-US",
         {
 
-            month:"short",
-            day:"numeric",
-            year:"numeric"
+            month:
+                "short",
+
+            day:
+                "numeric",
+
+            year:
+                "numeric"
 
         }
     );
@@ -2037,114 +2187,91 @@ function formatReservationDate(item){
 }
 
 
-/* ==========================================
-   RECEIVED DATE
-========================================== */
+/* ==========================================================
+   FORMAT TIME
+========================================================== */
 
-function formatReceivedDate(item){
-
-    const value =
-        item.createdAt ||
-        item.timestamp ||
-        item.createdDate;
-
+function formatTime(
+    value
+){
 
     if(!value){
 
-        return "—";
+        return "-";
 
     }
 
 
-    if(
-        value.toDate
-    ){
-
-        return value
-            .toDate()
-            .toLocaleString(
-                "en-US",
-                {
-
-                    month:"short",
-                    day:"numeric",
-                    year:"numeric",
-
-                    hour:"numeric",
-                    minute:"2-digit"
-
-                }
-            );
-
-    }
-
-
-    const date =
-        new Date(
+    const parts =
+        String(
             value
-        );
+        ).split(":");
 
 
     if(
-        Number.isNaN(
-            date.getTime()
-        )
+        parts.length < 2
     ){
 
-        return String(
+        return escapeHTML(
             value
         );
 
     }
 
 
-    return date.toLocaleString(
-        "en-US",
-        {
+    let hour =
+        Number(
+            parts[0]
+        );
 
-            month:"short",
-            day:"numeric",
-            year:"numeric",
 
-            hour:"numeric",
-            minute:"2-digit"
+    const minute =
+        parts[1];
 
-        }
-    );
+
+    if(
+        Number.isNaN(hour)
+    ){
+
+        return escapeHTML(
+            value
+        );
+
+    }
+
+
+    const period =
+        hour >= 12
+            ? "PM"
+            : "AM";
+
+
+    hour =
+        hour % 12 ||
+        12;
+
+
+    return `${hour}:${minute} ${period}`;
 
 }
 
 
-/* ==========================================
-   DATE VALUE FOR SORTING
-========================================== */
+/* ==========================================================
+   FORMAT CREATED AT
+========================================================== */
 
-function getDateValue(item){
-
-    const value =
-        item.createdAt ||
-        item.timestamp ||
-        item.createdDate ||
-        item.reservationDate;
-
+function formatCreatedAt(
+    item
+){
 
     if(
-        value &&
-        value.toDate
+        item &&
+        item.createdAt
     ){
-
-        return value
-            .toDate()
-            .getTime();
-
-    }
-
-
-    if(value){
 
         const date =
             new Date(
-                value
+                item.createdAt
             );
 
 
@@ -2154,37 +2281,56 @@ function getDateValue(item){
             )
         ){
 
-            return date.getTime();
+            return date.toLocaleString(
+                "en-US",
+                {
+
+                    month:
+                        "short",
+
+                    day:
+                        "numeric",
+
+                    year:
+                        "numeric",
+
+                    hour:
+                        "numeric",
+
+                    minute:
+                        "2-digit"
+
+                }
+            );
 
         }
 
     }
 
 
-    return 0;
+    return "-";
 
 }
 
 
-/* ==========================================
-   TODAY
-========================================== */
+/* ==========================================================
+   GET TODAY
+========================================================== */
 
-function getToday(){
+function getTodayString(){
 
-    const date =
+    const today =
         new Date();
 
 
     const year =
-        date.getFullYear();
+        today.getFullYear();
 
 
     const month =
         String(
-            date.getMonth() + 1
-        )
-        .padStart(
+            today.getMonth() + 1
+        ).padStart(
             2,
             "0"
         );
@@ -2192,94 +2338,105 @@ function getToday(){
 
     const day =
         String(
-            date.getDate()
-        )
-        .padStart(
+            today.getDate()
+        ).padStart(
             2,
             "0"
         );
 
 
-    return (
-        year +
-        "-" +
-        month +
-        "-" +
-        day
-    );
+    return `${year}-${month}-${day}`;
 
 }
 
 
-/* ==========================================
-   ESCAPE HTML
-========================================== */
+/* ==========================================================
+   SET ELEMENT TEXT
+========================================================== */
 
-function escapeHtml(value){
+function setElementText(
+    id,
+    value
+){
+
+    const element =
+        document.getElementById(
+            id
+        );
+
+
+    if(element){
+
+        element.textContent =
+            value;
+
+    }
+
+}
+
+
+/* ==========================================================
+   ESCAPE HTML
+========================================================== */
+
+function escapeHTML(
+    value
+){
+
+    const div =
+        document.createElement(
+            "div"
+        );
+
+
+    div.textContent =
+        value == null
+            ? ""
+            : String(value);
+
+
+    return div.innerHTML;
+
+}
+
+
+/* ==========================================================
+   ESCAPE JAVASCRIPT
+========================================================== */
+
+function escapeJS(
+    value
+){
 
     return String(
-        value ?? ""
+        value == null
+            ? ""
+            : value
     )
     .replace(
-        /&/g,
-        "&amp;"
-    )
-    .replace(
-        /</g,
-        "&lt;"
-    )
-    .replace(
-        />/g,
-        "&gt;"
-    )
-    .replace(
-        /"/g,
-        "&quot;"
+        /\\/g,
+        "\\\\"
     )
     .replace(
         /'/g,
-        "&#039;"
+        "\\'"
+    )
+    .replace(
+        /"/g,
+        '\\"'
+    )
+    .replace(
+        /\r/g,
+        "\\r"
+    )
+    .replace(
+        /\n/g,
+        "\\n"
     );
 
 }
 
 
-/* ==========================================
-   WINDOW RESIZE
-========================================== */
-
-window.addEventListener(
-    "resize",
-    function(){
-
-        if(
-            filteredReservations.length === 0
-        ){
-
-            return;
-
-        }
-
-
-        if(
-            window.innerWidth <= 650
-        ){
-
-            tableWrapper.style.display =
-                "none";
-
-            reservationCards.style.display =
-                "block";
-
-        }else{
-
-            tableWrapper.style.display =
-                "block";
-
-            reservationCards.style.display =
-                "none";
-
-        }
-
-    }
-);
+/* ==========================================================
+   END RESERVATION MODULE
+========================================================== */
