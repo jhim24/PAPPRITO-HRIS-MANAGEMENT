@@ -518,7 +518,7 @@ PAPPRITO HRIS - Dashboard
         =================================== -->
 
         <a
-            href="reservations.html"
+            href="receiving-reservation.html"
             class="nav-item">
 
             <span
@@ -1316,7 +1316,7 @@ PAPPRITO HRIS - Dashboard
                 <button
                     type="button"
                     class="quick-action"
-                    onclick="window.location.href='reservations.html'">
+                    onclick="window.location.href='receiving-reservation.html'">
 
                     <span
                         class="material-icons">
@@ -1635,7 +1635,7 @@ PAPPRITO HRIS - Dashboard
                 =================================== -->
 
                 <a
-                    href="reservations.html"
+                    href="receiving-reservation.html"
                     class="module-item">
 
                     <span
@@ -1969,53 +1969,8 @@ PAPPRITO HRIS - Dashboard
 
 
 <!-- ==========================================
-     SERVICE WORKER
+     PWA REGISTRATION + INSTALL
 ========================================== -->
-
-<script>
-
-if (
-    "serviceWorker" in navigator
-) {
-
-    window.addEventListener(
-        "load",
-        function(){
-
-            navigator.serviceWorker
-                .register(
-                    "../sw.js"
-                )
-                .then(
-                    function(registration){
-
-                        console.log(
-                            "PAPPRITO HRIS Service Worker Registered:",
-                            registration.scope
-                        );
-
-                    }
-                )
-                .catch(
-                    function(error){
-
-                        console.error(
-                            "PAPPRITO HRIS Service Worker Error:",
-                            error
-                        );
-
-                    }
-
-                );
-
-        }
-    );
-
-}
-
-</script>
-
-
 
 <script>
 
