@@ -452,6 +452,7 @@ body{
 
 /* ==========================================
    TOP BAR
+   FROZEN / STICKY HEADER
 ========================================== */
 
 .topbar{
@@ -468,9 +469,40 @@ body{
 
     gap:18px;
 
+    /*
+       FROZEN HEADER
+       Mananatili sa taas habang
+       nag-scroll ang dashboard.
+    */
+    position:sticky;
+
+    top:0;
+
+    /*
+       Mas mataas kaysa sa dashboard
+       content pero hindi lalampas
+       sa sidebar.
+    */
+    z-index:900;
+
+    /*
+       Solid background para hindi
+       makita ang cards sa ilalim
+       habang nag-scroll.
+    */
+    background:#ffffff;
+
     border-bottom:
         1px solid
         var(--border);
+
+    /*
+       Bahagyang shadow para malinaw
+       na naka-frozen ang header.
+    */
+    box-shadow:
+        0 3px 12px
+        rgba(0,0,0,.06);
 }
 
 
@@ -1862,6 +1894,17 @@ body{
     .topbar{
 
         min-height:70px;
+
+        /*
+           Sticky remains active on mobile.
+        */
+        position:sticky;
+
+        top:0;
+
+        z-index:900;
+
+        background:#ffffff;
     }
 
 
