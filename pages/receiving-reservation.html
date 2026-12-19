@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0">
+
+<title>
+PAPPRITO HRIS - Receiving Reservation
+</title>
+
+
+<!-- ==========================================
+     PWA
+========================================== -->
+
+<link
+    rel="manifest"
+    href="../manifest.json">
+
+<meta
+    name="theme-color"
+    content="#ffcc00">
+
+<meta
+    name="mobile-web-app-capable"
+    content="yes">
+
+<meta
+    name="apple-mobile-web-app-capable"
+    content="yes">
+
+<meta
+    name="apple-mobile-web-app-title"
+    content="PAPPRITO HRIS">
+
+
+<!-- ==========================================
+     ICON
+========================================== -->
+
+<link
+    rel="apple-touch-icon"
+    href="../assets/images/icon-192.png">
+
+<link
+    rel="icon"
+    type="image/png"
+    href="../assets/images/logo.png">
+
+
+<!-- ==========================================
+     MATERIAL ICONS
+========================================== -->
+
+<link
+    href="https://fonts.googleapis.com/icon?family=Material+Icons"
+    rel="stylesheet">
+
+
+<!-- ==========================================
+     CSS
+========================================== -->
+
+<link
+    rel="stylesheet"
+    href="../css/dashboard.css">
+
+<link
+    rel="stylesheet"
+    href="../css/receiving-reservation.css">
+
+</head>
+
+
+<body>
+
+
+<!-- ==========================================
+     SIDEBAR CONTAINER
+========================================== -->
+
+<div
+    id="sidebar-container">
+</div>
+
+
+<!-- ==========================================
+     MOBILE OVERLAY
+========================================== -->
+
+<div
+    id="sidebarOverlay"
+    class="sidebar-overlay">
+</div>
+
+
+<!-- ==========================================
+     MAIN CONTENT
+========================================== -->
+
+<main
+    class="main-content">
+
+
+    <!-- ======================================
+         TOPBAR
+    ======================================= -->
+
+    <header
+        class="topbar reservation-topbar">
+
+
+        <div
+            class="topbar-left">
+
+
+            <button
+                type="button"
+                id="menuBtn"
+                class="icon-btn">
+
+                <span
+                    class="material-icons">
+
+                    menu
+
+                </span>
+
+            </button>
+
+
+            <div>
+
+                <span
+                    class="header-label">
+
+                    PAPPRITO HRIS
+
+                </span>
+
+
+                <h1>
+                    Receiving Reservation
+                </h1>
+
+
+                <p>
+                    Receive and manage PAPPRITO customer reservations
+                </p>
+
+            </div>
+
+
+        </div>
+
+
+        <div
+            class="topbar-right">
+
+
+            <div
+                id="currentDate"
+                class="current-date">
+            </div>
+
+
+            <div
+                class="user-info">
+
+                <span
+                    class="material-icons">
+
+                    event_available
+
+                </span>
+
+
+                <div>
+
+                    <strong>
+                        Reservations
+                    </strong>
+
+                    <small>
+                        Management
+                    </small>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+    </header>
+
+
+    <!-- ======================================
+         PAGE CONTENT
+    ======================================= -->
+
+    <section
+        class="reservation-page">
+
+
+        <!-- ==================================
+             PAGE HEADER
+        =================================== -->
+
+        <div
+            class="reservation-page-header">
+
+
+            <div>
+
+                <span
+                    class="page-kicker">
+
+                    PAPPRITO RESERVATION SYSTEM
+
+                </span>
+
+
+                <h2>
+                    Receiving Reservation
+                </h2>
+
+
+                <p>
+                    Monitor incoming customer reservations
+                    and manage their status.
+                </p>
+
+            </div>
+
+
+            <button
+                type="button"
+                class="refresh-btn"
+                id="refreshBtn">
+
+                <span
+                    class="material-icons">
+
+                    refresh
+
+                </span>
+
+                Refresh
+
+            </button>
+
+
+        </div>
+
+
+        <!-- ==================================
+             SUMMARY CARDS
+        =================================== -->
+
+        <div
+            class="reservation-stats">
+
+
+            <!-- TOTAL -->
+
+            <div
+                class="reservation-stat total">
+
+                <div
+                    class="stat-icon">
+
+                    <span
+                        class="material-icons">
+
+                        event_note
+
+                    </span>
+
+                </div>
+
+
+                <div>
+
+                    <span>
+                        TOTAL
+                    </span>
+
+                    <strong
+                        id="totalCount">
+
+                        0
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- PENDING -->
+
+            <div
+                class="reservation-stat pending">
+
+                <div
+                    class="stat-icon">
+
+                    <span
+                        class="material-icons">
+
+                        pending_actions
+
+                    </span>
+
+                </div>
+
+
+                <div>
+
+                    <span>
+                        PENDING
+                    </span>
+
+                    <strong
+                        id="pendingCount">
+
+                        0
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- CONFIRMED -->
+
+            <div
+                class="reservation-stat confirmed">
+
+                <div
+                    class="stat-icon">
+
+                    <span
+                        class="material-icons">
+
+                        check_circle
+
+                    </span>
+
+                </div>
+
+
+                <div>
+
+                    <span>
+                        CONFIRMED
+                    </span>
+
+                    <strong
+                        id="confirmedCount">
+
+                        0
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- TODAY -->
+
+            <div
+                class="reservation-stat today">
+
+                <div
+                    class="stat-icon">
+
+                    <span
+                        class="material-icons">
+
+                        today
+
+                    </span>
+
+                </div>
+
+
+                <div>
+
+                    <span>
+                        TODAY
+                    </span>
+
+                    <strong
+                        id="todayCount">
+
+                        0
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+        <!-- ==================================
+             FILTERS
+        =================================== -->
+
+        <section
+            class="reservation-panel">
+
+
+            <div
+                class="panel-header">
+
+
+                <div>
+
+                    <h3>
+                        Reservations
+                    </h3>
+
+                    <p>
+                        Incoming reservation requests
+                    </p>
+
+                </div>
+
+
+                <span
+                    id="resultCount"
+                    class="result-count">
+
+                    0 reservations
+
+                </span>
+
+            </div>
+
+
+            <div
+                class="reservation-filters">
+
+
+                <!-- SEARCH -->
+
+                <div
+                    class="filter-field search-field">
+
+
+                    <span
+                        class="material-icons">
+
+                        search
+
+                    </span>
+
+
+                    <input
+                        type="search"
+                        id="searchInput"
+                        placeholder="Search name, mobile, email...">
+
+
+                </div>
+
+
+                <!-- STATUS -->
+
+                <div
+                    class="filter-field">
+
+
+                    <label
+                        for="statusFilter">
+
+                        Status
+
+                    </label>
+
+
+                    <select
+                        id="statusFilter">
+
+                        <option value="all">
+                            All Status
+                        </option>
+
+                        <option value="pending">
+                            Pending
+                        </option>
+
+                        <option value="confirmed">
+                            Confirmed
+                        </option>
+
+                        <option value="arrived">
+                            Arrived
+                        </option>
+
+                        <option value="cancelled">
+                            Cancelled
+                        </option>
+
+                        <option value="no show">
+                            No Show
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- BRANCH -->
+
+                <div
+                    class="filter-field">
+
+
+                    <label
+                        for="branchFilter">
+
+                        Branch
+
+                    </label>
+
+
+                    <select
+                        id="branchFilter">
+
+                        <option value="all">
+                            All Branches
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- DATE -->
+
+                <div
+                    class="filter-field">
+
+
+                    <label
+                        for="dateFilter">
+
+                        Reservation Date
+
+                    </label>
+
+
+                    <input
+                        type="date"
+                        id="dateFilter">
+
+                </div>
+
+
+                <!-- CLEAR -->
+
+                <button
+                    type="button"
+                    id="clearFiltersBtn"
+                    class="clear-filter-btn">
+
+                    <span
+                        class="material-icons">
+
+                        filter_alt_off
+
+                    </span>
+
+                    Clear
+
+                </button>
+
+
+            </div>
+
+
+            <!-- ==================================
+                 LOADING
+            =================================== -->
+
+            <div
+                id="loadingState"
+                class="loading-state">
+
+
+                <span
+                    class="material-icons loading-icon">
+
+                    sync
+
+                </span>
+
+
+                <p>
+                    Loading reservations...
+                </p>
+
+
+            </div>
+
+
+            <!-- ==================================
+                 EMPTY
+            =================================== -->
+
+            <div
+                id="emptyState"
+                class="empty-state"
+                style="display:none;">
+
+
+                <span
+                    class="material-icons">
+
+                    event_busy
+
+                </span>
+
+
+                <h3>
+                    No Reservations Found
+                </h3>
+
+
+                <p>
+                    There are no reservations matching
+                    your current filters.
+                </p>
+
+
+            </div>
+
+
+            <!-- ==================================
+                 DESKTOP TABLE
+            =================================== -->
+
+            <div
+                id="reservationTableWrapper"
+                class="reservation-table-wrapper">
+
+
+                <table
+                    class="reservation-table">
+
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Reservation
+                            </th>
+
+                            <th>
+                                Customer
+                            </th>
+
+                            <th>
+                                Branch
+                            </th>
+
+                            <th>
+                                Date
+                            </th>
+
+                            <th>
+                                Time
+                            </th>
+
+                            <th>
+                                Guests
+                            </th>
+
+                            <th>
+                                Status
+                            </th>
+
+                            <th>
+                                Action
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody
+                        id="reservationTableBody">
+                    </tbody>
+
+
+                </table>
+
+
+            </div>
+
+
+            <!-- ==================================
+                 MOBILE CARDS
+            =================================== -->
+
+            <div
+                id="reservationCards"
+                class="reservation-cards">
+            </div>
+
+
+        </section>
+
+
+    </section>
+
+
+    <!-- ==========================================
+         RESERVATION DETAILS MODAL
+    =========================================== -->
+
+    <div
+        id="reservationModal"
+        class="reservation-modal">
+
+
+        <div
+            class="reservation-modal-backdrop">
+        </div>
+
+
+        <div
+            class="reservation-modal-content">
+
+
+            <!-- MODAL HEADER -->
+
+            <div
+                class="modal-header">
+
+
+                <div>
+
+                    <span
+                        class="modal-kicker">
+
+                        RESERVATION DETAILS
+
+                    </span>
+
+
+                    <h2
+                        id="modalReservationNumber">
+
+                        Reservation
+
+                    </h2>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    id="closeModalBtn"
+                    class="modal-close-btn">
+
+                    <span
+                        class="material-icons">
+
+                        close
+
+                    </span>
+
+                </button>
+
+
+            </div>
+
+
+            <!-- MODAL BODY -->
+
+            <div
+                class="modal-body">
+
+
+                <div
+                    id="modalStatus"
+                    class="modal-status">
+
+                    Pending
+
+                </div>
+
+
+                <div
+                    class="details-grid">
+
+
+                    <div
+                        class="detail-item">
+
+                        <span>
+                            Customer Name
+                        </span>
+
+                        <strong
+                            id="modalName">
+
+                            —
+
+                        </strong>
+
+                    </div>
+
+
+                    <div
+                        class="detail-item">
+
+                        <span>
+                            Mobile
+                        </span>
+
+                        <strong
+                            id="modalMobile">
+
+                            —
+
+                        </strong>
+
+                    </div>
+
+
+                    <div
+                        class="detail-item">
+
+                        <span>
+                            Email
+                        </span>
+
+                        <strong
+                            id="modalEmail">
+
+                            —
+
+                        </strong>
+
+                    </div>
+
+
+                    <div
+                        class="detail-item">
+
+                        <span>
+                            Branch
+                        </span>
+
+                        <strong
+                            id="modalBranch">
+
+                            —
+
+                        </strong>
+
+                    </div>
+
+
+                    <div
+                        class="detail-item">
+
+                        <span>
+                            Reservation Date
+                        </span>
+
+                        <strong
+                            id="modalDate">
+
+                            —
+
+                        </strong>
+
+                    </div>
+
+
+                    <div
+                        class="detail-item">
+
+                        <span>
+                            Reservation Time
+                        </span>
+
+                        <strong
+                            id="modalTime">
+
+                            —
+
+                        </strong>
+
+                    </div>
+
+
+                    <div
+                        class="detail-item">
+
+                        <span>
+                            Guests
+                        </span>
+
+                        <strong
+                            id="modalGuests">
+
+                            —
+
+                        </strong>
+
+                    </div>
+
+
+                    <div
+                        class="detail-item">
+
+                        <span>
+                            Received
+                        </span>
+
+                        <strong
+                            id="modalReceived">
+
+                            —
+
+                        </strong>
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- MESSAGE -->
+
+                <div
+                    class="message-box">
+
+
+                    <span>
+                        Special Request / Message
+                    </span>
+
+
+                    <p
+                        id="modalMessage">
+
+                        No message.
+
+                    </p>
+
+
+                </div>
+
+
+            </div>
+
+
+            <!-- MODAL ACTIONS -->
+
+            <div
+                class="modal-actions">
+
+
+                <button
+                    type="button"
+                    id="confirmBtn"
+                    class="status-action confirm-action">
+
+                    <span
+                        class="material-icons">
+
+                        check
+
+                    </span>
+
+                    Confirm
+
+                </button>
+
+
+                <button
+                    type="button"
+                    id="arrivedBtn"
+                    class="status-action arrived-action">
+
+                    <span
+                        class="material-icons">
+
+                        how_to_reg
+
+                    </span>
+
+                    Mark Arrived
+
+                </button>
+
+
+                <button
+                    type="button"
+                    id="cancelBtn"
+                    class="status-action cancel-action">
+
+                    <span
+                        class="material-icons">
+
+                        close
+
+                    </span>
+
+                    Cancel
+
+                </button>
+
+
+                <button
+                    type="button"
+                    id="noShowBtn"
+                    class="status-action no-show-action">
+
+                    <span
+                        class="material-icons">
+
+                        person_off
+
+                    </span>
+
+                    No Show
+
+                </button>
+
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+</main>
+
+
+<!-- ==========================================
+     COMPONENTS
+========================================== -->
+
+<script
+    type="module"
+    src="../js/components.js">
+</script>
+
+
+<!-- ==========================================
+     NAVIGATION
+========================================== -->
+
+<script
+    type="module"
+    src="../js/navigation.js">
+</script>
+
+
+<!-- ==========================================
+     RECEIVING RESERVATION JS
+========================================== -->
+
+<script
+    type="module"
+    src="../js/receiving-reservation.js">
+</script>
+
+
+</body>
+
+</html>
