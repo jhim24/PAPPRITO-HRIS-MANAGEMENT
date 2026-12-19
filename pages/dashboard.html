@@ -518,18 +518,27 @@ PAPPRITO HRIS - Dashboard
         =================================== -->
 
         <a
-            href="receiving-reservation.html"
+            href="reservations.html"
             class="nav-item">
 
             <span
                 class="material-icons">
 
-                event_available
+                restaurant
 
             </span>
 
             <span>
                 Receiving Reservation
+            </span>
+
+
+            <span
+                id="reservationBadge"
+                class="notification-badge">
+
+                0
+
             </span>
 
         </a>
@@ -790,7 +799,6 @@ PAPPRITO HRIS - Dashboard
 
 
                 </div>
-
 
             </div>
 
@@ -1300,6 +1308,7 @@ PAPPRITO HRIS - Dashboard
                 </button>
 
 
+
                 <!-- ==================================
                      RECEIVING RESERVATION
                 =================================== -->
@@ -1307,12 +1316,12 @@ PAPPRITO HRIS - Dashboard
                 <button
                     type="button"
                     class="quick-action"
-                    onclick="window.location.href='receiving-reservation.html'">
+                    onclick="window.location.href='reservations.html'">
 
                     <span
                         class="material-icons">
 
-                        event_available
+                        restaurant
 
                     </span>
 
@@ -1626,13 +1635,13 @@ PAPPRITO HRIS - Dashboard
                 =================================== -->
 
                 <a
-                    href="receiving-reservation.html"
+                    href="reservations.html"
                     class="module-item">
 
                     <span
                         class="material-icons">
 
-                        event_available
+                        restaurant
 
                     </span>
 
@@ -1996,6 +2005,7 @@ if (
                         );
 
                     }
+
                 );
 
         }
