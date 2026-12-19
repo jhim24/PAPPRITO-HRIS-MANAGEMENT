@@ -83,6 +83,27 @@ PAPPRITO HRIS - Dashboard
 <style>
 
 /* ==========================================
+   FROZEN DASHBOARD TOPBAR
+========================================== */
+
+.topbar{
+
+    position:sticky !important;
+
+    top:0 !important;
+
+    z-index:900 !important;
+
+    background:#ffffff !important;
+
+    box-shadow:
+        0 3px 12px
+        rgba(0,0,0,.08);
+
+}
+
+
+/* ==========================================
    PWA INSTALL BUTTON
 ========================================== */
 
@@ -127,6 +148,31 @@ PAPPRITO HRIS - Dashboard
         height:37px;
 
         min-width:37px;
+
+    }
+
+}
+
+
+/* ==========================================
+   MOBILE FROZEN DASHBOARD TOPBAR
+========================================== */
+
+@media(max-width:650px){
+
+    .topbar{
+
+        position:sticky !important;
+
+        top:0 !important;
+
+        z-index:900 !important;
+
+        background:#ffffff !important;
+
+        box-shadow:
+            0 3px 12px
+            rgba(0,0,0,.08);
 
     }
 
@@ -1009,13 +1055,10 @@ PAPPRITO HRIS - Dashboard
                 class="quick-actions">
 
 
-                <!-- EMPLOYEE -->
-
                 <button
                     type="button"
                     class="quick-action"
                     onclick="window.location.href='employee.html'">
-
 
                     <span
                         class="material-icons">
@@ -1024,13 +1067,11 @@ PAPPRITO HRIS - Dashboard
 
                     </span>
 
-
                     <div>
 
                         <strong>
                             Employee
                         </strong>
-
 
                         <small>
                             Manage employees
@@ -1038,18 +1079,14 @@ PAPPRITO HRIS - Dashboard
 
                     </div>
 
-
                 </button>
 
 
-
-                <!-- ATTENDANCE -->
 
                 <button
                     type="button"
                     class="quick-action"
                     onclick="window.location.href='attendance.html'">
-
 
                     <span
                         class="material-icons">
@@ -1058,13 +1095,11 @@ PAPPRITO HRIS - Dashboard
 
                     </span>
 
-
                     <div>
 
                         <strong>
                             Attendance
                         </strong>
-
 
                         <small>
                             Track attendance
@@ -1072,18 +1107,14 @@ PAPPRITO HRIS - Dashboard
 
                     </div>
 
-
                 </button>
 
 
-
-                <!-- TRACK LEAVES -->
 
                 <button
                     type="button"
                     class="quick-action"
                     onclick="window.location.href='trackleaves.html'">
-
 
                     <span
                         class="material-icons">
@@ -1092,13 +1123,11 @@ PAPPRITO HRIS - Dashboard
 
                     </span>
 
-
                     <div>
 
                         <strong>
                             Track Leaves
                         </strong>
-
 
                         <small>
                             Leave balances
@@ -1106,18 +1135,14 @@ PAPPRITO HRIS - Dashboard
 
                     </div>
 
-
                 </button>
 
 
-
-                <!-- AUTO PAYROLL -->
 
                 <button
                     type="button"
                     class="quick-action"
                     onclick="window.location.href='autopayroll.html'">
-
 
                     <span
                         class="material-icons">
@@ -1126,13 +1151,11 @@ PAPPRITO HRIS - Dashboard
 
                     </span>
 
-
                     <div>
 
                         <strong>
                             Auto Payroll
                         </strong>
-
 
                         <small>
                             Hourly computation
@@ -1140,18 +1163,14 @@ PAPPRITO HRIS - Dashboard
 
                     </div>
 
-
                 </button>
 
 
-
-                <!-- PAYROLL -->
 
                 <button
                     type="button"
                     class="quick-action"
                     onclick="window.location.href='payroll.html'">
-
 
                     <span
                         class="material-icons">
@@ -1160,13 +1179,11 @@ PAPPRITO HRIS - Dashboard
 
                     </span>
 
-
                     <div>
 
                         <strong>
                             Payroll
                         </strong>
-
 
                         <small>
                             Manage payroll
@@ -1174,18 +1191,14 @@ PAPPRITO HRIS - Dashboard
 
                     </div>
 
-
                 </button>
 
 
-
-                <!-- PAYSLIP -->
 
                 <button
                     type="button"
                     class="quick-action"
                     onclick="window.location.href='payslip.html'">
-
 
                     <span
                         class="material-icons">
@@ -1194,13 +1207,11 @@ PAPPRITO HRIS - Dashboard
 
                     </span>
 
-
                     <div>
 
                         <strong>
                             Payslip
                         </strong>
-
 
                         <small>
                             Employee payslips
@@ -1208,18 +1219,14 @@ PAPPRITO HRIS - Dashboard
 
                     </div>
 
-
                 </button>
 
 
-
-                <!-- HR APPROVAL -->
 
                 <button
                     type="button"
                     class="quick-action"
                     onclick="window.location.href='hrapproval.html'">
-
 
                     <span
                         class="material-icons">
@@ -1228,13 +1235,11 @@ PAPPRITO HRIS - Dashboard
 
                     </span>
 
-
                     <div>
 
                         <strong>
                             HR Approval
                         </strong>
-
 
                         <small>
                             Review requests
@@ -1242,20 +1247,14 @@ PAPPRITO HRIS - Dashboard
 
                     </div>
 
-
                 </button>
 
 
-
-                <!-- ==================================
-                     ONBOARDING
-                =================================== -->
 
                 <button
                     type="button"
                     class="quick-action"
                     onclick="window.location.href='onboarding.html'">
-
 
                     <span
                         class="material-icons">
@@ -1264,20 +1263,17 @@ PAPPRITO HRIS - Dashboard
 
                     </span>
 
-
                     <div>
 
                         <strong>
                             Onboarding
                         </strong>
 
-
                         <small>
                             New employee setup
                         </small>
 
                     </div>
-
 
                 </button>
 
@@ -1322,12 +1318,9 @@ PAPPRITO HRIS - Dashboard
                 class="module-grid">
 
 
-                <!-- EMPLOYEE -->
-
                 <a
                     href="employee.html"
                     class="module-item">
-
 
                     <span
                         class="material-icons">
@@ -1336,13 +1329,11 @@ PAPPRITO HRIS - Dashboard
 
                     </span>
 
-
                     <div>
 
                         <strong>
                             Employee Masterlist
                         </strong>
-
 
                         <small>
                             Employee information
@@ -1351,17 +1342,13 @@ PAPPRITO HRIS - Dashboard
 
                     </div>
 
-
                 </a>
 
 
 
-                <!-- ATTENDANCE -->
-
                 <a
                     href="attendance.html"
                     class="module-item">
-
 
                     <span
                         class="material-icons">
@@ -1370,13 +1357,11 @@ PAPPRITO HRIS - Dashboard
 
                     </span>
 
-
                     <div>
 
                         <strong>
                             Attendance
                         </strong>
-
 
                         <small>
                             Employee attendance
@@ -1385,17 +1370,13 @@ PAPPRITO HRIS - Dashboard
 
                     </div>
 
-
                 </a>
 
 
 
-                <!-- TRACK LEAVES -->
-
                 <a
                     href="trackleaves.html"
                     class="module-item">
-
 
                     <span
                         class="material-icons">
@@ -1404,13 +1385,11 @@ PAPPRITO HRIS - Dashboard
 
                     </span>
 
-
                     <div>
 
                         <strong>
                             Track Leaves
                         </strong>
-
 
                         <small>
                             Leave balances
@@ -1419,17 +1398,13 @@ PAPPRITO HRIS - Dashboard
 
                     </div>
 
-
                 </a>
 
 
 
-                <!-- AUTO PAYROLL -->
-
                 <a
                     href="autopayroll.html"
                     class="module-item">
-
 
                     <span
                         class="material-icons">
@@ -1438,13 +1413,11 @@ PAPPRITO HRIS - Dashboard
 
                     </span>
 
-
                     <div>
 
                         <strong>
                             Auto Payroll
                         </strong>
-
 
                         <small>
                             Automated payroll
@@ -1453,17 +1426,13 @@ PAPPRITO HRIS - Dashboard
 
                     </div>
 
-
                 </a>
 
 
 
-                <!-- PAYROLL -->
-
                 <a
                     href="payroll.html"
                     class="module-item">
-
 
                     <span
                         class="material-icons">
@@ -1472,13 +1441,11 @@ PAPPRITO HRIS - Dashboard
 
                     </span>
 
-
                     <div>
 
                         <strong>
                             Payroll
                         </strong>
-
 
                         <small>
                             Payroll management
@@ -1487,17 +1454,13 @@ PAPPRITO HRIS - Dashboard
 
                     </div>
 
-
                 </a>
 
 
 
-                <!-- PAYSLIP -->
-
                 <a
                     href="payslip.html"
                     class="module-item">
-
 
                     <span
                         class="material-icons">
@@ -1506,13 +1469,11 @@ PAPPRITO HRIS - Dashboard
 
                     </span>
 
-
                     <div>
 
                         <strong>
                             Payslip
                         </strong>
-
 
                         <small>
                             Employee payslips
@@ -1520,17 +1481,13 @@ PAPPRITO HRIS - Dashboard
 
                     </div>
 
-
                 </a>
 
 
 
-                <!-- HR APPROVAL -->
-
                 <a
                     href="hrapproval.html"
                     class="module-item">
-
 
                     <span
                         class="material-icons">
@@ -1539,13 +1496,11 @@ PAPPRITO HRIS - Dashboard
 
                     </span>
 
-
                     <div>
 
                         <strong>
                             HR Approval
                         </strong>
-
 
                         <small>
                             Review employee
@@ -1554,17 +1509,13 @@ PAPPRITO HRIS - Dashboard
 
                     </div>
 
-
                 </a>
 
 
 
-                <!-- EMPLOYEE PORTAL -->
-
                 <a
                     href="employeeportal.html"
                     class="module-item">
-
 
                     <span
                         class="material-icons">
@@ -1573,13 +1524,11 @@ PAPPRITO HRIS - Dashboard
 
                     </span>
 
-
                     <div>
 
                         <strong>
                             Employee Portal
                         </strong>
-
 
                         <small>
                             Employee self-service
@@ -1587,19 +1536,13 @@ PAPPRITO HRIS - Dashboard
 
                     </div>
 
-
                 </a>
 
 
 
-                <!-- ==================================
-                     ONBOARDING / OFFBOARDING
-                =================================== -->
-
                 <a
                     href="onboarding.html"
                     class="module-item">
-
 
                     <span
                         class="material-icons">
@@ -1608,13 +1551,11 @@ PAPPRITO HRIS - Dashboard
 
                     </span>
 
-
                     <div>
 
                         <strong>
                             Onboarding / Offboarding
                         </strong>
-
 
                         <small>
                             Employee onboarding
@@ -1623,17 +1564,13 @@ PAPPRITO HRIS - Dashboard
 
                     </div>
 
-
                 </a>
 
 
 
-                <!-- SETTINGS -->
-
                 <a
                     href="settings.html"
                     class="module-item">
-
 
                     <span
                         class="material-icons">
@@ -1642,20 +1579,17 @@ PAPPRITO HRIS - Dashboard
 
                     </span>
 
-
                     <div>
 
                         <strong>
                             Settings
                         </strong>
 
-
                         <small>
                             HRIS system settings
                         </small>
 
                     </div>
-
 
                 </a>
 
@@ -1700,11 +1634,8 @@ PAPPRITO HRIS - Dashboard
                 class="status-grid">
 
 
-                <!-- PRESENT -->
-
                 <div
                     class="status-card present">
-
 
                     <span
                         class="material-icons">
@@ -1712,7 +1643,6 @@ PAPPRITO HRIS - Dashboard
                         check_circle
 
                     </span>
-
 
                     <div>
 
@@ -1723,23 +1653,18 @@ PAPPRITO HRIS - Dashboard
 
                         </strong>
 
-
                         <span>
                             PRESENT
                         </span>
 
                     </div>
 
-
                 </div>
 
 
 
-                <!-- LATE -->
-
                 <div
                     class="status-card late">
-
 
                     <span
                         class="material-icons">
@@ -1747,7 +1672,6 @@ PAPPRITO HRIS - Dashboard
                         schedule
 
                     </span>
-
 
                     <div>
 
@@ -1758,23 +1682,18 @@ PAPPRITO HRIS - Dashboard
 
                         </strong>
 
-
                         <span>
                             LATE
                         </span>
 
                     </div>
 
-
                 </div>
 
 
 
-                <!-- ON LEAVE -->
-
                 <div
                     class="status-card leave">
-
 
                     <span
                         class="material-icons">
@@ -1782,7 +1701,6 @@ PAPPRITO HRIS - Dashboard
                         event
 
                     </span>
-
 
                     <div>
 
@@ -1793,23 +1711,18 @@ PAPPRITO HRIS - Dashboard
 
                         </strong>
 
-
                         <span>
                             ON LEAVE
                         </span>
 
                     </div>
 
-
                 </div>
 
 
 
-                <!-- ABSENT -->
-
                 <div
                     class="status-card absent">
-
 
                     <span
                         class="material-icons">
@@ -1817,7 +1730,6 @@ PAPPRITO HRIS - Dashboard
                         cancel
 
                     </span>
-
 
                     <div>
 
@@ -1828,13 +1740,11 @@ PAPPRITO HRIS - Dashboard
 
                         </strong>
 
-
                         <span>
                             ABSENT
                         </span>
 
                     </div>
-
 
                 </div>
 
@@ -1877,9 +1787,7 @@ PAPPRITO HRIS - Dashboard
                     class="view-button"
                     onclick="window.location.href='trackleaves.html'">
 
-
                     View All
-
 
                     <span
                         class="material-icons">
@@ -1887,7 +1795,6 @@ PAPPRITO HRIS - Dashboard
                         arrow_forward
 
                     </span>
-
 
                 </button>
 
