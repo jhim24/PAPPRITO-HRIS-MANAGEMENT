@@ -3,76 +3,42 @@
 
 <head>
 
-<meta charset="UTF-8">
+    <meta charset="UTF-8">
 
-<meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
-<title>
-PAPPRITO HRIS - Receiving Reservation
-</title>
+    <meta
+        name="theme-color"
+        content="#d71920"
+    >
 
-
-<!-- ==========================================
-     PWA
-========================================== -->
-
-<link
-    rel="manifest"
-    href="../manifest.json">
-
-<meta
-    name="theme-color"
-    content="#ffcc00">
-
-<meta
-    name="mobile-web-app-capable"
-    content="yes">
-
-<meta
-    name="apple-mobile-web-app-capable"
-    content="yes">
-
-<meta
-    name="apple-mobile-web-app-title"
-    content="PAPPRITO HRIS">
+    <title>
+        Receiving Reservation | PAPPRITO HRIS
+    </title>
 
 
-<!-- ==========================================
-     ICON
-========================================== -->
+    <!-- ==================================================
+         GOOGLE MATERIAL ICONS
+    ================================================== -->
 
-<link
-    rel="apple-touch-icon"
-    href="../assets/images/icon-192.png">
-
-<link
-    rel="icon"
-    type="image/png"
-    href="../assets/images/logo.png">
+    <link
+        href="https://fonts.googleapis.com/icon?family=Material+Icons"
+        rel="stylesheet"
+    >
 
 
-<!-- ==========================================
-     MATERIAL ICONS
-========================================== -->
+    <!-- ==================================================
+         CSS
+    ================================================== -->
 
-<link
-    href="https://fonts.googleapis.com/icon?family=Material+Icons"
-    rel="stylesheet">
+    <link
+        rel="stylesheet"
+        href="../css/reservations.css"
+    >
 
-
-<!-- ==========================================
-     CSS
-========================================== -->
-
-<link
-    rel="stylesheet"
-    href="../css/dashboard.css">
-
-<link
-    rel="stylesheet"
-    href="../css/receiving-reservation.css">
 
 </head>
 
@@ -80,442 +46,286 @@ PAPPRITO HRIS - Receiving Reservation
 <body>
 
 
-<!-- ==========================================
-     SIDEBAR CONTAINER
-========================================== -->
+    <!-- ==================================================
+         PAGE
+    ================================================== -->
 
-<div
-    id="sidebar-container">
-</div>
+    <div class="reservation-page">
 
 
-<!-- ==========================================
-     MOBILE OVERLAY
-========================================== -->
+        <!-- ==================================================
+             TOP HEADER
+        ================================================== -->
 
-<div
-    id="sidebarOverlay"
-    class="sidebar-overlay">
-</div>
+        <header class="reservation-header">
 
+            <div class="header-left">
 
-<!-- ==========================================
-     MAIN CONTENT
-========================================== -->
+                <button
+                    type="button"
+                    class="back-button"
+                    onclick="history.back()"
+                    aria-label="Go Back"
+                >
 
-<main
-    class="main-content">
+                    <span class="material-icons">
+                        arrow_back
+                    </span>
 
-
-    <!-- ======================================
-         TOPBAR
-    ======================================= -->
-
-    <header
-        class="topbar reservation-topbar">
+                </button>
 
 
-        <div
-            class="topbar-left">
+                <div class="header-title">
 
+                    <span class="material-icons">
+                        restaurant
+                    </span>
 
-            <button
-                type="button"
-                id="menuBtn"
-                class="icon-btn">
+                    <div>
 
-                <span
-                    class="material-icons">
+                        <h1>
+                            Receiving Reservation
+                        </h1>
 
-                    menu
+                        <p>
+                            PAPPRITO Restaurant
+                        </p>
 
-                </span>
+                    </div>
 
-            </button>
-
-
-            <div>
-
-                <span
-                    class="header-label">
-
-                    PAPPRITO HRIS
-
-                </span>
-
-
-                <h1>
-                    Receiving Reservation
-                </h1>
-
-
-                <p>
-                    Receive and manage PAPPRITO customer reservations
-                </p>
+                </div>
 
             </div>
 
 
-        </div>
-
-
-        <div
-            class="topbar-right">
-
-
-            <div
-                id="currentDate"
-                class="current-date">
-            </div>
-
-
-            <div
-                class="user-info">
+            <div class="header-right">
 
                 <span
-                    class="material-icons">
+                    id="connectionStatus"
+                    class="connection-status"
+                >
 
-                    event_available
+                    <span class="status-dot"></span>
+
+                    Connecting...
 
                 </span>
 
+            </div>
+
+        </header>
+
+
+
+        <!-- ==================================================
+             MAIN CONTENT
+        ================================================== -->
+
+        <main class="reservation-main">
+
+
+            <!-- ==================================================
+                 PAGE TITLE
+            ================================================== -->
+
+            <section class="page-heading">
 
                 <div>
 
-                    <strong>
+                    <h2>
                         Reservations
-                    </strong>
-
-                    <small>
-                        Management
-                    </small>
-
-                </div>
-
-            </div>
-
-
-        </div>
-
-
-    </header>
-
-
-    <!-- ======================================
-         PAGE CONTENT
-    ======================================= -->
-
-    <section
-        class="reservation-page">
-
-
-        <!-- ==================================
-             PAGE HEADER
-        =================================== -->
-
-        <div
-            class="reservation-page-header">
-
-
-            <div>
-
-                <span
-                    class="page-kicker">
-
-                    PAPPRITO RESERVATION SYSTEM
-
-                </span>
-
-
-                <h2>
-                    Receiving Reservation
-                </h2>
-
-
-                <p>
-                    Monitor incoming customer reservations
-                    and manage their status.
-                </p>
-
-            </div>
-
-
-            <button
-                type="button"
-                class="refresh-btn"
-                id="refreshBtn">
-
-                <span
-                    class="material-icons">
-
-                    refresh
-
-                </span>
-
-                Refresh
-
-            </button>
-
-
-        </div>
-
-
-        <!-- ==================================
-             SUMMARY CARDS
-        =================================== -->
-
-        <div
-            class="reservation-stats">
-
-
-            <!-- TOTAL -->
-
-            <div
-                class="reservation-stat total">
-
-                <div
-                    class="stat-icon">
-
-                    <span
-                        class="material-icons">
-
-                        event_note
-
-                    </span>
-
-                </div>
-
-
-                <div>
-
-                    <span>
-                        TOTAL
-                    </span>
-
-                    <strong
-                        id="totalCount">
-
-                        0
-
-                    </strong>
-
-                </div>
-
-            </div>
-
-
-            <!-- PENDING -->
-
-            <div
-                class="reservation-stat pending">
-
-                <div
-                    class="stat-icon">
-
-                    <span
-                        class="material-icons">
-
-                        pending_actions
-
-                    </span>
-
-                </div>
-
-
-                <div>
-
-                    <span>
-                        PENDING
-                    </span>
-
-                    <strong
-                        id="pendingCount">
-
-                        0
-
-                    </strong>
-
-                </div>
-
-            </div>
-
-
-            <!-- CONFIRMED -->
-
-            <div
-                class="reservation-stat confirmed">
-
-                <div
-                    class="stat-icon">
-
-                    <span
-                        class="material-icons">
-
-                        check_circle
-
-                    </span>
-
-                </div>
-
-
-                <div>
-
-                    <span>
-                        CONFIRMED
-                    </span>
-
-                    <strong
-                        id="confirmedCount">
-
-                        0
-
-                    </strong>
-
-                </div>
-
-            </div>
-
-
-            <!-- TODAY -->
-
-            <div
-                class="reservation-stat today">
-
-                <div
-                    class="stat-icon">
-
-                    <span
-                        class="material-icons">
-
-                        today
-
-                    </span>
-
-                </div>
-
-
-                <div>
-
-                    <span>
-                        TODAY
-                    </span>
-
-                    <strong
-                        id="todayCount">
-
-                        0
-
-                    </strong>
-
-                </div>
-
-            </div>
-
-
-        </div>
-
-
-        <!-- ==================================
-             FILTERS
-        =================================== -->
-
-        <section
-            class="reservation-panel">
-
-
-            <div
-                class="panel-header">
-
-
-                <div>
-
-                    <h3>
-                        Reservations
-                    </h3>
+                    </h2>
 
                     <p>
-                        Incoming reservation requests
+                        Manage customer reservations received
+                        from PAPPRITO Restaurant website.
                     </p>
 
                 </div>
 
-
-                <span
-                    id="resultCount"
-                    class="result-count">
-
-                    0 reservations
-
-                </span>
-
-            </div>
+            </section>
 
 
-            <div
-                class="reservation-filters">
+
+            <!-- ==================================================
+                 STATISTICS
+            ================================================== -->
+
+            <section class="reservation-stats">
 
 
-                <!-- SEARCH -->
+                <!-- PENDING -->
 
-                <div
-                    class="filter-field search-field">
+                <div class="stat-card">
 
+                    <div class="stat-icon pending">
 
-                    <span
-                        class="material-icons">
+                        <span class="material-icons">
+                            pending_actions
+                        </span>
 
-                        search
+                    </div>
 
-                    </span>
+                    <div class="stat-content">
 
+                        <span>
+                            Pending
+                        </span>
 
-                    <input
-                        type="search"
-                        id="searchInput"
-                        placeholder="Search name, mobile, email...">
+                        <strong id="pendingCount">
+                            0
+                        </strong>
 
+                    </div>
 
                 </div>
 
 
+
+                <!-- CONFIRMED -->
+
+                <div class="stat-card">
+
+                    <div class="stat-icon confirmed">
+
+                        <span class="material-icons">
+                            check_circle
+                        </span>
+
+                    </div>
+
+                    <div class="stat-content">
+
+                        <span>
+                            Confirmed
+                        </span>
+
+                        <strong id="confirmedCount">
+                            0
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- TODAY -->
+
+                <div class="stat-card">
+
+                    <div class="stat-icon today">
+
+                        <span class="material-icons">
+                            today
+                        </span>
+
+                    </div>
+
+                    <div class="stat-content">
+
+                        <span>
+                            Today
+                        </span>
+
+                        <strong id="todayCount">
+                            0
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- TOTAL -->
+
+                <div class="stat-card">
+
+                    <div class="stat-icon total">
+
+                        <span class="material-icons">
+                            event_note
+                        </span>
+
+                    </div>
+
+                    <div class="stat-content">
+
+                        <span>
+                            Total
+                        </span>
+
+                        <strong id="totalCount">
+                            0
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+            </section>
+
+
+
+            <!-- ==================================================
+                 FILTER / SEARCH
+            ================================================== -->
+
+            <section class="reservation-toolbar">
+
+
+                <!-- SEARCH -->
+
+                <div class="search-box">
+
+                    <span class="material-icons">
+                        search
+                    </span>
+
+                    <input
+                        type="search"
+                        id="reservationSearch"
+                        placeholder="Search customer, mobile, reservation ID..."
+                        autocomplete="off"
+                    >
+
+                </div>
+
+
+
                 <!-- STATUS -->
 
-                <div
-                    class="filter-field">
+                <div class="filter-box">
 
-
-                    <label
-                        for="statusFilter">
-
+                    <label for="statusFilter">
                         Status
-
                     </label>
 
-
-                    <select
-                        id="statusFilter">
+                    <select id="statusFilter">
 
                         <option value="all">
                             All Status
                         </option>
 
-                        <option value="pending">
+                        <option value="Pending">
                             Pending
                         </option>
 
-                        <option value="confirmed">
+                        <option value="Confirmed">
                             Confirmed
                         </option>
 
-                        <option value="arrived">
+                        <option value="Arrived">
                             Arrived
                         </option>
 
-                        <option value="cancelled">
+                        <option value="Cancelled">
                             Cancelled
                         </option>
 
-                        <option value="no show">
+                        <option value="No Show">
                             No Show
                         </option>
 
@@ -524,25 +334,27 @@ PAPPRITO HRIS - Receiving Reservation
                 </div>
 
 
+
                 <!-- BRANCH -->
 
-                <div
-                    class="filter-field">
+                <div class="filter-box">
 
-
-                    <label
-                        for="branchFilter">
-
+                    <label for="branchFilter">
                         Branch
-
                     </label>
 
-
-                    <select
-                        id="branchFilter">
+                    <select id="branchFilter">
 
                         <option value="all">
                             All Branches
+                        </option>
+
+                        <option value="PAPPRITO Rotunda Main">
+                            PAPPRITO Rotunda Main
+                        </option>
+
+                        <option value="PAPPRITO Mahogany">
+                            PAPPRITO Mahogany
                         </option>
 
                     </select>
@@ -550,39 +362,34 @@ PAPPRITO HRIS - Receiving Reservation
                 </div>
 
 
+
                 <!-- DATE -->
 
-                <div
-                    class="filter-field">
+                <div class="filter-box">
 
-
-                    <label
-                        for="dateFilter">
-
-                        Reservation Date
-
+                    <label for="dateFilter">
+                        Date
                     </label>
-
 
                     <input
                         type="date"
-                        id="dateFilter">
+                        id="dateFilter"
+                    >
 
                 </div>
+
 
 
                 <!-- CLEAR -->
 
                 <button
                     type="button"
-                    id="clearFiltersBtn"
-                    class="clear-filter-btn">
+                    id="clearFilters"
+                    class="clear-filter-button"
+                >
 
-                    <span
-                        class="material-icons">
-
+                    <span class="material-icons">
                         filter_alt_off
-
                     </span>
 
                     Clear
@@ -590,186 +397,189 @@ PAPPRITO HRIS - Receiving Reservation
                 </button>
 
 
-            </div>
+            </section>
 
 
-            <!-- ==================================
-                 LOADING
-            =================================== -->
 
-            <div
-                id="loadingState"
-                class="loading-state">
+            <!-- ==================================================
+                 RESERVATION LIST
+            ================================================== -->
 
-
-                <span
-                    class="material-icons loading-icon">
-
-                    sync
-
-                </span>
+            <section class="reservation-section">
 
 
-                <p>
-                    Loading reservations...
-                </p>
+                <div class="section-header">
+
+                    <div>
+
+                        <h3>
+                            Reservation Requests
+                        </h3>
+
+                        <span id="resultCount">
+                            0 reservations
+                        </span>
+
+                    </div>
+
+                    <button
+                        type="button"
+                        id="refreshReservations"
+                        class="refresh-button"
+                        title="Refresh"
+                    >
+
+                        <span class="material-icons">
+                            refresh
+                        </span>
+
+                    </button>
+
+                </div>
 
 
-            </div>
+
+                <!-- ==================================================
+                     DESKTOP TABLE
+                ================================================== -->
+
+                <div class="reservation-table-wrapper">
+
+                    <table class="reservation-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    Reservation
+                                </th>
+
+                                <th>
+                                    Customer
+                                </th>
+
+                                <th>
+                                    Branch
+                                </th>
+
+                                <th>
+                                    Date
+                                </th>
+
+                                <th>
+                                    Time
+                                </th>
+
+                                <th>
+                                    Guests
+                                </th>
+
+                                <th>
+                                    Status
+                                </th>
+
+                                <th>
+                                    Action
+                                </th>
+
+                            </tr>
+
+                        </thead>
 
 
-            <!-- ==================================
-                 EMPTY
-            =================================== -->
+                        <tbody id="reservationTableBody">
 
-            <div
-                id="emptyState"
-                class="empty-state"
-                style="display:none;">
+                            <tr>
 
+                                <td
+                                    colspan="8"
+                                    class="loading-row"
+                                >
 
-                <span
-                    class="material-icons">
+                                    <span class="material-icons">
+                                        sync
+                                    </span>
 
-                    event_busy
+                                    Loading reservations...
 
-                </span>
+                                </td>
 
+                            </tr>
 
-                <h3>
-                    No Reservations Found
-                </h3>
+                        </tbody>
 
+                    </table>
 
-                <p>
-                    There are no reservations matching
-                    your current filters.
-                </p>
+                </div>
 
 
-            </div>
+
+                <!-- ==================================================
+                     MOBILE CARDS
+                ================================================== -->
+
+                <div
+                    id="reservationCards"
+                    class="reservation-cards"
+                >
+
+                    <div class="mobile-loading">
+
+                        <span class="material-icons">
+                            sync
+                        </span>
+
+                        Loading reservations...
+
+                    </div>
+
+                </div>
 
 
-            <!-- ==================================
-                 DESKTOP TABLE
-            =================================== -->
-
-            <div
-                id="reservationTableWrapper"
-                class="reservation-table-wrapper">
+            </section>
 
 
-                <table
-                    class="reservation-table">
+        </main>
 
 
-                    <thead>
-
-                        <tr>
-
-                            <th>
-                                Reservation
-                            </th>
-
-                            <th>
-                                Customer
-                            </th>
-
-                            <th>
-                                Branch
-                            </th>
-
-                            <th>
-                                Date
-                            </th>
-
-                            <th>
-                                Time
-                            </th>
-
-                            <th>
-                                Guests
-                            </th>
-
-                            <th>
-                                Status
-                            </th>
-
-                            <th>
-                                Action
-                            </th>
-
-                        </tr>
-
-                    </thead>
+    </div>
 
 
-                    <tbody
-                        id="reservationTableBody">
-                    </tbody>
 
-
-                </table>
-
-
-            </div>
-
-
-            <!-- ==================================
-                 MOBILE CARDS
-            =================================== -->
-
-            <div
-                id="reservationCards"
-                class="reservation-cards">
-            </div>
-
-
-        </section>
-
-
-    </section>
-
-
-    <!-- ==========================================
-         RESERVATION DETAILS MODAL
-    =========================================== -->
+    <!-- ==================================================
+         VIEW RESERVATION MODAL
+    ================================================== -->
 
     <div
         id="reservationModal"
-        class="reservation-modal">
+        class="reservation-modal"
+        aria-hidden="true"
+    >
+
+        <div class="modal-overlay"></div>
 
 
         <div
-            class="reservation-modal-backdrop">
-        </div>
-
-
-        <div
-            class="reservation-modal-content">
+            class="modal-container"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reservationModalTitle"
+        >
 
 
             <!-- MODAL HEADER -->
 
-            <div
-                class="modal-header">
-
+            <div class="modal-header">
 
                 <div>
 
-                    <span
-                        class="modal-kicker">
-
-                        RESERVATION DETAILS
-
+                    <span class="modal-label">
+                        Reservation Details
                     </span>
 
-
-                    <h2
-                        id="modalReservationNumber">
-
+                    <h2 id="reservationModalTitle">
                         Reservation
-
                     </h2>
 
                 </div>
@@ -777,278 +587,42 @@ PAPPRITO HRIS - Receiving Reservation
 
                 <button
                     type="button"
-                    id="closeModalBtn"
-                    class="modal-close-btn">
+                    id="closeReservationModal"
+                    class="modal-close"
+                    aria-label="Close"
+                >
 
-                    <span
-                        class="material-icons">
-
+                    <span class="material-icons">
                         close
-
                     </span>
 
                 </button>
 
-
             </div>
+
 
 
             <!-- MODAL BODY -->
 
             <div
-                class="modal-body">
-
-
-                <div
-                    id="modalStatus"
-                    class="modal-status">
-
-                    Pending
-
-                </div>
-
-
-                <div
-                    class="details-grid">
-
-
-                    <div
-                        class="detail-item">
-
-                        <span>
-                            Customer Name
-                        </span>
-
-                        <strong
-                            id="modalName">
-
-                            —
-
-                        </strong>
-
-                    </div>
-
-
-                    <div
-                        class="detail-item">
-
-                        <span>
-                            Mobile
-                        </span>
-
-                        <strong
-                            id="modalMobile">
-
-                            —
-
-                        </strong>
-
-                    </div>
-
-
-                    <div
-                        class="detail-item">
-
-                        <span>
-                            Email
-                        </span>
-
-                        <strong
-                            id="modalEmail">
-
-                            —
-
-                        </strong>
-
-                    </div>
-
-
-                    <div
-                        class="detail-item">
-
-                        <span>
-                            Branch
-                        </span>
-
-                        <strong
-                            id="modalBranch">
-
-                            —
-
-                        </strong>
-
-                    </div>
-
-
-                    <div
-                        class="detail-item">
-
-                        <span>
-                            Reservation Date
-                        </span>
-
-                        <strong
-                            id="modalDate">
-
-                            —
-
-                        </strong>
-
-                    </div>
-
-
-                    <div
-                        class="detail-item">
-
-                        <span>
-                            Reservation Time
-                        </span>
-
-                        <strong
-                            id="modalTime">
-
-                            —
-
-                        </strong>
-
-                    </div>
-
-
-                    <div
-                        class="detail-item">
-
-                        <span>
-                            Guests
-                        </span>
-
-                        <strong
-                            id="modalGuests">
-
-                            —
-
-                        </strong>
-
-                    </div>
-
-
-                    <div
-                        class="detail-item">
-
-                        <span>
-                            Received
-                        </span>
-
-                        <strong
-                            id="modalReceived">
-
-                            —
-
-                        </strong>
-
-                    </div>
-
-
-                </div>
-
-
-                <!-- MESSAGE -->
-
-                <div
-                    class="message-box">
-
-
-                    <span>
-                        Special Request / Message
-                    </span>
-
-
-                    <p
-                        id="modalMessage">
-
-                        No message.
-
-                    </p>
-
-
-                </div>
-
+                id="reservationModalBody"
+                class="modal-body"
+            >
+
+                <!-- JavaScript will insert details here -->
 
             </div>
+
 
 
             <!-- MODAL ACTIONS -->
 
             <div
-                class="modal-actions">
+                id="reservationModalActions"
+                class="modal-actions"
+            >
 
-
-                <button
-                    type="button"
-                    id="confirmBtn"
-                    class="status-action confirm-action">
-
-                    <span
-                        class="material-icons">
-
-                        check
-
-                    </span>
-
-                    Confirm
-
-                </button>
-
-
-                <button
-                    type="button"
-                    id="arrivedBtn"
-                    class="status-action arrived-action">
-
-                    <span
-                        class="material-icons">
-
-                        how_to_reg
-
-                    </span>
-
-                    Mark Arrived
-
-                </button>
-
-
-                <button
-                    type="button"
-                    id="cancelBtn"
-                    class="status-action cancel-action">
-
-                    <span
-                        class="material-icons">
-
-                        close
-
-                    </span>
-
-                    Cancel
-
-                </button>
-
-
-                <button
-                    type="button"
-                    id="noShowBtn"
-                    class="status-action no-show-action">
-
-                    <span
-                        class="material-icons">
-
-                        person_off
-
-                    </span>
-
-                    No Show
-
-                </button>
-
+                <!-- JavaScript will insert actions here -->
 
             </div>
 
@@ -1058,37 +632,34 @@ PAPPRITO HRIS - Receiving Reservation
     </div>
 
 
-</main>
+
+    <!-- ==================================================
+         FIREBASE
+    ================================================== -->
+
+    <!--
+        IMPORTANT:
+        Use the SAME Firebase SDK/configuration
+        already used by PAPPRITO WEB V5.
+    -->
+
+    <script
+        src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"
+    ></script>
+
+    <script
+        src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"
+    ></script>
 
 
-<!-- ==========================================
-     COMPONENTS
-========================================== -->
 
-<script
-    type="module"
-    src="../js/components.js">
-</script>
+    <!-- ==================================================
+         RESERVATION JAVASCRIPT
+    ================================================== -->
 
-
-<!-- ==========================================
-     NAVIGATION
-========================================== -->
-
-<script
-    type="module"
-    src="../js/navigation.js">
-</script>
-
-
-<!-- ==========================================
-     RECEIVING RESERVATION JS
-========================================== -->
-
-<script
-    type="module"
-    src="../js/receiving-reservation.js">
-</script>
+    <script
+        src="../js/reservations.js"
+    ></script>
 
 
 </body>
