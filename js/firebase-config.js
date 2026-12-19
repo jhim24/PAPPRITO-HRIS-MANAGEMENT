@@ -1,11 +1,11 @@
-// ==========================================
-// PAPPRITO HRIS
-// FIREBASE CONFIG
-// ==========================================
+/* =========================================================
+   PAPPRITO HRIS
+   FIREBASE CONFIGURATION
+========================================================= */
 
 const firebaseConfig = {
 
-    apiKey: "AIzaSyAV9T5w_1azmPHIJcZpraXP06TItj7HEuA",
+    apiKey: "AIzaSyAV9T5w_1azmPHIJcZpraXP06ITt7jHEuA",
 
     authDomain: "papprito-orders.firebaseapp.com",
 
@@ -22,26 +22,24 @@ const firebaseConfig = {
 };
 
 
-// ==========================================
-// INITIALIZE FIREBASE
-// ==========================================
+/* =========================================================
+   INITIALIZE FIREBASE
+========================================================= */
 
 if (!firebase.apps.length) {
-
     firebase.initializeApp(firebaseConfig);
-
 }
 
 
-// ==========================================
-// GLOBAL DATABASE
-// ==========================================
+/* =========================================================
+   GLOBAL REALTIME DATABASE
+========================================================= */
 
 const db = firebase.database();
 
 
-// ==========================================
-// CONNECTION MESSAGE
-// ==========================================
+/* =========================================================
+   CONNECTION LOG
+========================================================= */
 
 console.log("✅ PAPPRITO HRIS Firebase Connected");
