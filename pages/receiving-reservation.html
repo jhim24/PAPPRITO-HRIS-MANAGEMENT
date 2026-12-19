@@ -1,4 +1,9 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
 
 <meta
     name="viewport"
@@ -34,7 +39,13 @@
     href="../css/reservations.css"
 >
 
-</head><body><!-- ==================================================
+</head>
+
+
+<body>
+
+
+<!-- ==================================================
      PAGE
 ================================================== -->
 
@@ -639,53 +650,9 @@
      PAPPRITO FIREBASE CONFIG
 ================================================== -->
 
-<script>
-
-    const firebaseConfig = {
-
-        apiKey: "AIzaSyAV9T5w_1azmPHIJcZpraXP06ITt7jHEuA",
-
-        authDomain: "papprito-orders.firebaseapp.com",
-
-        databaseURL:
-            "https://papprito-orders-default-rtdb.firebaseio.com",
-
-        projectId: "papprito-orders",
-
-        storageBucket:
-            "papprito-orders.firebasestorage.app",
-
-        messagingSenderId: "831941801424",
-
-        appId:
-            "1:831941801424:web:40a99cdfb312dac2d275d5"
-
-    };
-
-
-    /*
-     * Initialize Firebase only once.
-     */
-
-    if (!firebase.apps.length) {
-
-        firebase.initializeApp(firebaseConfig);
-
-    }
-
-
-    /*
-     * Global Realtime Database.
-     */
-
-    const db = firebase.database();
-
-
-    console.log(
-        "✅ PAPPRITO HRIS Firebase Connected"
-    );
-
-</script>
+<script
+    src="../js/firebase-config.js"
+></script>
 
 
 
@@ -697,4 +664,7 @@
     src="../js/reservations.js"
 ></script>
 
-</body></html>
+
+</body>
+
+</html>
