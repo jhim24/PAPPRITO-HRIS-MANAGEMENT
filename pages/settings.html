@@ -94,7 +94,7 @@
             <h2>System Settings</h2>
 
             <p>
-                Manage attendance, payroll and system configuration.
+                Manage attendance, payroll, business hours and system configuration.
             </p>
 
         </div>
@@ -108,6 +108,8 @@
     ========================================== -->
 
     <nav class="settings-nav">
+
+        <!-- ATTENDANCE -->
 
         <button
             type="button"
@@ -124,6 +126,25 @@
         </button>
 
 
+        <!-- BUSINESS HOURS -->
+
+        <button
+            type="button"
+            class="settings-nav-btn"
+            data-section="businessHours"
+        >
+
+            <span class="material-icons">
+                access_time
+            </span>
+
+            Business Hours
+
+        </button>
+
+
+        <!-- GENERAL -->
+
         <button
             type="button"
             class="settings-nav-btn"
@@ -139,6 +160,8 @@
         </button>
 
 
+        <!-- PAYROLL -->
+
         <button
             type="button"
             class="settings-nav-btn"
@@ -153,6 +176,8 @@
 
         </button>
 
+
+        <!-- SYSTEM -->
 
         <button
             type="button"
@@ -451,6 +476,911 @@
 
 
     <!-- ==========================================
+         BUSINESS HOURS SETTINGS
+    ========================================== -->
+
+    <section
+        class="settings-section"
+        id="businessHoursSettings"
+    >
+
+        <!-- SECTION HEADER -->
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>
+
+                    <span class="material-icons">
+                        access_time
+                    </span>
+
+                    Business Hours
+
+                </h2>
+
+                <p>
+                    Manage PAPPRITO branch opening, closing and special holiday schedules.
+                </p>
+
+            </div>
+
+            <div
+                class="status-badge"
+                id="businessHoursStatus"
+            >
+                Loading...
+            </div>
+
+        </div>
+
+
+
+        <!-- ======================================
+             BRANCH SELECTOR
+        ====================================== -->
+
+        <div class="settings-card">
+
+            <div class="card-title">
+
+                <span class="material-icons">
+                    store
+                </span>
+
+                Branch
+
+            </div>
+
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label for="businessBranch">
+
+                        Select Branch
+
+                    </label>
+
+                    <select id="businessBranch">
+
+                        <option value="rotunda">
+                            PAPPRITO Rotunda Main
+                        </option>
+
+                        <option value="mahogany">
+                            PAPPRITO Mahogany
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ======================================
+             REGULAR BUSINESS HOURS
+        ====================================== -->
+
+        <div class="settings-card">
+
+            <div class="card-title">
+
+                <span class="material-icons">
+                    calendar_month
+                </span>
+
+                Regular Business Hours
+
+            </div>
+
+
+            <p class="settings-description">
+
+                Set the normal opening and closing schedule for each day.
+                These hours will be used unless a special or holiday schedule
+                overrides the selected date.
+
+            </p>
+
+
+
+            <!-- MONDAY -->
+
+            <div
+                class="business-day-row"
+                data-day="monday"
+            >
+
+                <div class="business-day-name">
+
+                    <strong>
+                        Monday
+                    </strong>
+
+                </div>
+
+
+                <label class="switch">
+
+                    <input
+                        type="checkbox"
+                        class="business-day-enabled"
+                        data-day="monday"
+                    >
+
+                    <span class="slider"></span>
+
+                </label>
+
+
+                <div class="business-day-status">
+                    Open
+                </div>
+
+
+                <div class="business-time-fields">
+
+                    <div class="form-group">
+
+                        <label>
+                            Opening
+                        </label>
+
+                        <input
+                            type="time"
+                            class="business-opening-time"
+                            data-day="monday"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Closing
+                        </label>
+
+                        <input
+                            type="time"
+                            class="business-closing-time"
+                            data-day="monday"
+                        >
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- TUESDAY -->
+
+            <div
+                class="business-day-row"
+                data-day="tuesday"
+            >
+
+                <div class="business-day-name">
+
+                    <strong>
+                        Tuesday
+                    </strong>
+
+                </div>
+
+
+                <label class="switch">
+
+                    <input
+                        type="checkbox"
+                        class="business-day-enabled"
+                        data-day="tuesday"
+                    >
+
+                    <span class="slider"></span>
+
+                </label>
+
+
+                <div class="business-day-status">
+                    Open
+                </div>
+
+
+                <div class="business-time-fields">
+
+                    <div class="form-group">
+
+                        <label>
+                            Opening
+                        </label>
+
+                        <input
+                            type="time"
+                            class="business-opening-time"
+                            data-day="tuesday"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Closing
+                        </label>
+
+                        <input
+                            type="time"
+                            class="business-closing-time"
+                            data-day="tuesday"
+                        >
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- WEDNESDAY -->
+
+            <div
+                class="business-day-row"
+                data-day="wednesday"
+            >
+
+                <div class="business-day-name">
+
+                    <strong>
+                        Wednesday
+                    </strong>
+
+                </div>
+
+
+                <label class="switch">
+
+                    <input
+                        type="checkbox"
+                        class="business-day-enabled"
+                        data-day="wednesday"
+                    >
+
+                    <span class="slider"></span>
+
+                </label>
+
+
+                <div class="business-day-status">
+                    Open
+                </div>
+
+
+                <div class="business-time-fields">
+
+                    <div class="form-group">
+
+                        <label>
+                            Opening
+                        </label>
+
+                        <input
+                            type="time"
+                            class="business-opening-time"
+                            data-day="wednesday"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Closing
+                        </label>
+
+                        <input
+                            type="time"
+                            class="business-closing-time"
+                            data-day="wednesday"
+                        >
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- THURSDAY -->
+
+            <div
+                class="business-day-row"
+                data-day="thursday"
+            >
+
+                <div class="business-day-name">
+
+                    <strong>
+                        Thursday
+                    </strong>
+
+                </div>
+
+
+                <label class="switch">
+
+                    <input
+                        type="checkbox"
+                        class="business-day-enabled"
+                        data-day="thursday"
+                    >
+
+                    <span class="slider"></span>
+
+                </label>
+
+
+                <div class="business-day-status">
+                    Open
+                </div>
+
+
+                <div class="business-time-fields">
+
+                    <div class="form-group">
+
+                        <label>
+                            Opening
+                        </label>
+
+                        <input
+                            type="time"
+                            class="business-opening-time"
+                            data-day="thursday"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Closing
+                        </label>
+
+                        <input
+                            type="time"
+                            class="business-closing-time"
+                            data-day="thursday"
+                        >
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- FRIDAY -->
+
+            <div
+                class="business-day-row"
+                data-day="friday"
+            >
+
+                <div class="business-day-name">
+
+                    <strong>
+                        Friday
+                    </strong>
+
+                </div>
+
+
+                <label class="switch">
+
+                    <input
+                        type="checkbox"
+                        class="business-day-enabled"
+                        data-day="friday"
+                    >
+
+                    <span class="slider"></span>
+
+                </label>
+
+
+                <div class="business-day-status">
+                    Open
+                </div>
+
+
+                <div class="business-time-fields">
+
+                    <div class="form-group">
+
+                        <label>
+                            Opening
+                        </label>
+
+                        <input
+                            type="time"
+                            class="business-opening-time"
+                            data-day="friday"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Closing
+                        </label>
+
+                        <input
+                            type="time"
+                            class="business-closing-time"
+                            data-day="friday"
+                        >
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- SATURDAY -->
+
+            <div
+                class="business-day-row"
+                data-day="saturday"
+            >
+
+                <div class="business-day-name">
+
+                    <strong>
+                        Saturday
+                    </strong>
+
+                </div>
+
+
+                <label class="switch">
+
+                    <input
+                        type="checkbox"
+                        class="business-day-enabled"
+                        data-day="saturday"
+                    >
+
+                    <span class="slider"></span>
+
+                </label>
+
+
+                <div class="business-day-status">
+                    Open
+                </div>
+
+
+                <div class="business-time-fields">
+
+                    <div class="form-group">
+
+                        <label>
+                            Opening
+                        </label>
+
+                        <input
+                            type="time"
+                            class="business-opening-time"
+                            data-day="saturday"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Closing
+                        </label>
+
+                        <input
+                            type="time"
+                            class="business-closing-time"
+                            data-day="saturday"
+                        >
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- SUNDAY -->
+
+            <div
+                class="business-day-row"
+                data-day="sunday"
+            >
+
+                <div class="business-day-name">
+
+                    <strong>
+                        Sunday
+                    </strong>
+
+                </div>
+
+
+                <label class="switch">
+
+                    <input
+                        type="checkbox"
+                        class="business-day-enabled"
+                        data-day="sunday"
+                    >
+
+                    <span class="slider"></span>
+
+                </label>
+
+
+                <div class="business-day-status">
+                    Open
+                </div>
+
+
+                <div class="business-time-fields">
+
+                    <div class="form-group">
+
+                        <label>
+                            Opening
+                        </label>
+
+                        <input
+                            type="time"
+                            class="business-opening-time"
+                            data-day="sunday"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Closing
+                        </label>
+
+                        <input
+                            type="time"
+                            class="business-closing-time"
+                            data-day="sunday"
+                        >
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ======================================
+             BUSINESS HOURS ACTION
+        ====================================== -->
+
+        <div class="save-area">
+
+            <div
+                class="save-status"
+                id="businessHoursLastSavedText"
+            >
+                Not saved yet
+            </div>
+
+
+            <div class="button-group">
+
+                <button
+                    type="button"
+                    class="btn btn-reset"
+                    id="businessHoursResetBtn"
+                >
+
+                    <span class="material-icons">
+                        restart_alt
+                    </span>
+
+                    Reset
+
+                </button>
+
+
+                <button
+                    type="button"
+                    class="btn btn-save"
+                    id="businessHoursSaveBtn"
+                >
+
+                    <span class="material-icons">
+                        save
+                    </span>
+
+                    Save Business Hours
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ======================================
+             SPECIAL / HOLIDAY SCHEDULE
+        ====================================== -->
+
+        <div class="settings-card">
+
+            <div class="card-title">
+
+                <span class="material-icons">
+                    event
+                </span>
+
+                Special / Holiday Schedule
+
+            </div>
+
+
+            <p class="settings-description">
+
+                Create temporary schedules for holidays, special events,
+                maintenance, or other branch schedule changes.
+
+            </p>
+
+
+
+            <!-- ADD SPECIAL SCHEDULE -->
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label for="specialScheduleDate">
+
+                        Date
+
+                    </label>
+
+                    <input
+                        type="date"
+                        id="specialScheduleDate"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="specialScheduleName">
+
+                        Holiday / Event Name
+
+                    </label>
+
+                    <input
+                        type="text"
+                        id="specialScheduleName"
+                        placeholder="e.g. Christmas Day"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="specialScheduleBranch">
+
+                        Branch
+
+                    </label>
+
+                    <select id="specialScheduleBranch">
+
+                        <option value="rotunda">
+                            PAPPRITO Rotunda Main
+                        </option>
+
+                        <option value="mahogany">
+                            PAPPRITO Mahogany
+                        </option>
+
+                        <option value="all">
+                            All Branches
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="specialScheduleType">
+
+                        Schedule Type
+
+                    </label>
+
+                    <select id="specialScheduleType">
+
+                        <option value="closed">
+                            Closed
+                        </option>
+
+                        <option value="open">
+                            Open - Special Hours
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div
+                    class="form-group"
+                    id="specialOpeningGroup"
+                >
+
+                    <label for="specialOpeningTime">
+
+                        Opening Time
+
+                    </label>
+
+                    <input
+                        type="time"
+                        id="specialOpeningTime"
+                    >
+
+                </div>
+
+
+                <div
+                    class="form-group"
+                    id="specialClosingGroup"
+                >
+
+                    <label for="specialClosingTime">
+
+                        Closing Time
+
+                    </label>
+
+                    <input
+                        type="time"
+                        id="specialClosingTime"
+                    >
+
+                </div>
+
+
+                <div class="form-group full-width">
+
+                    <label for="specialScheduleNote">
+
+                        Note / Reason
+
+                    </label>
+
+                    <textarea
+                        id="specialScheduleNote"
+                        rows="3"
+                        placeholder="Optional note about this special schedule..."
+                    ></textarea>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="button-group">
+
+                <button
+                    type="button"
+                    class="btn btn-save"
+                    id="addSpecialScheduleBtn"
+                >
+
+                    <span class="material-icons">
+                        add
+                    </span>
+
+                    Add Special Schedule
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ======================================
+             SPECIAL SCHEDULE LIST
+        ====================================== -->
+
+        <div class="settings-card">
+
+            <div class="card-title">
+
+                <span class="material-icons">
+                    list
+                </span>
+
+                Scheduled Holidays / Special Hours
+
+            </div>
+
+
+            <div
+                class="special-schedule-list"
+                id="specialScheduleList"
+            >
+
+                <div class="empty-settings">
+
+                    <span class="material-icons">
+                        event_busy
+                    </span>
+
+                    <h3>
+                        No Special Schedules
+                    </h3>
+
+                    <p>
+                        Add a holiday or special schedule above.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- ==========================================
          GENERAL SETTINGS
     ========================================== -->
 
@@ -517,9 +1447,7 @@
 
 
 
-        <!-- ======================================
-             PAYROLL SYSTEM
-        ====================================== -->
+        <!-- PAYROLL SYSTEM -->
 
         <div class="settings-card">
 
@@ -553,9 +1481,7 @@
 
 
 
-        <!-- ======================================
-             PAYROLL PERIOD
-        ====================================== -->
+        <!-- PAYROLL PERIOD -->
 
         <div class="settings-card">
 
@@ -571,7 +1497,6 @@
 
 
             <div class="form-grid">
-
 
                 <div class="form-group">
 
@@ -685,9 +1610,7 @@
 
 
 
-        <!-- ======================================
-             BASIC PAYROLL CALCULATION
-        ====================================== -->
+        <!-- BASIC PAYROLL CALCULATION -->
 
         <div class="settings-card">
 
@@ -703,7 +1626,6 @@
 
 
             <div class="form-grid">
-
 
                 <div class="form-group">
 
@@ -819,9 +1741,7 @@
 
 
 
-        <!-- ======================================
-             OVERTIME / HOLIDAY
-        ====================================== -->
+        <!-- OVERTIME / HOLIDAY -->
 
         <div class="settings-card">
 
@@ -837,7 +1757,6 @@
 
 
             <div class="form-grid">
-
 
                 <div class="form-group">
 
@@ -924,9 +1843,7 @@
 
 
 
-        <!-- ======================================
-             DEDUCTIONS
-        ====================================== -->
+        <!-- DEDUCTIONS -->
 
         <div class="settings-card">
 
@@ -943,124 +1860,54 @@
 
             <div class="check-grid">
 
-
                 <label class="check-item">
-
-                    <input
-                        type="checkbox"
-                        id="lateDeductionEnabled"
-                    >
-
+                    <input type="checkbox" id="lateDeductionEnabled">
                     <span>Late Deduction</span>
-
                 </label>
 
-
                 <label class="check-item">
-
-                    <input
-                        type="checkbox"
-                        id="undertimeDeductionEnabled"
-                    >
-
+                    <input type="checkbox" id="undertimeDeductionEnabled">
                     <span>Undertime Deduction</span>
-
                 </label>
 
-
                 <label class="check-item">
-
-                    <input
-                        type="checkbox"
-                        id="absenceDeductionEnabled"
-                    >
-
+                    <input type="checkbox" id="absenceDeductionEnabled">
                     <span>Absence Deduction</span>
-
                 </label>
 
-
                 <label class="check-item">
-
-                    <input
-                        type="checkbox"
-                        id="sssEnabled"
-                    >
-
+                    <input type="checkbox" id="sssEnabled">
                     <span>SSS</span>
-
                 </label>
 
-
                 <label class="check-item">
-
-                    <input
-                        type="checkbox"
-                        id="philhealthEnabled"
-                    >
-
+                    <input type="checkbox" id="philhealthEnabled">
                     <span>PhilHealth</span>
-
                 </label>
 
-
                 <label class="check-item">
-
-                    <input
-                        type="checkbox"
-                        id="pagibigEnabled"
-                    >
-
+                    <input type="checkbox" id="pagibigEnabled">
                     <span>Pag-IBIG</span>
-
                 </label>
 
-
                 <label class="check-item">
-
-                    <input
-                        type="checkbox"
-                        id="withholdingTaxEnabled"
-                    >
-
+                    <input type="checkbox" id="withholdingTaxEnabled">
                     <span>Withholding Tax</span>
-
                 </label>
 
-
                 <label class="check-item">
-
-                    <input
-                        type="checkbox"
-                        id="loanDeductionEnabled"
-                    >
-
+                    <input type="checkbox" id="loanDeductionEnabled">
                     <span>Loan Deduction</span>
-
                 </label>
 
-
                 <label class="check-item">
-
-                    <input
-                        type="checkbox"
-                        id="cashAdvanceEnabled"
-                    >
-
+                    <input type="checkbox" id="cashAdvanceEnabled">
                     <span>Cash Advance</span>
-
                 </label>
 
-
                 <label class="check-item">
-
-                    <input
-                        type="checkbox"
-                        id="otherDeductionEnabled"
-                    >
-
+                    <input type="checkbox" id="otherDeductionEnabled">
                     <span>Other Deduction</span>
-
                 </label>
 
             </div>
@@ -1069,9 +1916,7 @@
 
 
 
-        <!-- ======================================
-             ALLOWANCES
-        ====================================== -->
+        <!-- ALLOWANCES -->
 
         <div class="settings-card">
 
@@ -1088,64 +1933,29 @@
 
             <div class="check-grid">
 
-
                 <label class="check-item">
-
-                    <input
-                        type="checkbox"
-                        id="housingAllowanceEnabled"
-                    >
-
+                    <input type="checkbox" id="housingAllowanceEnabled">
                     <span>Housing Allowance</span>
-
                 </label>
 
-
                 <label class="check-item">
-
-                    <input
-                        type="checkbox"
-                        id="transportAllowanceEnabled"
-                    >
-
+                    <input type="checkbox" id="transportAllowanceEnabled">
                     <span>Transport Allowance</span>
-
                 </label>
 
-
                 <label class="check-item">
-
-                    <input
-                        type="checkbox"
-                        id="foodAllowanceEnabled"
-                    >
-
+                    <input type="checkbox" id="foodAllowanceEnabled">
                     <span>Food Allowance</span>
-
                 </label>
 
-
                 <label class="check-item">
-
-                    <input
-                        type="checkbox"
-                        id="communicationAllowanceEnabled"
-                    >
-
+                    <input type="checkbox" id="communicationAllowanceEnabled">
                     <span>Communication Allowance</span>
-
                 </label>
 
-
                 <label class="check-item">
-
-                    <input
-                        type="checkbox"
-                        id="otherAllowanceEnabled"
-                    >
-
+                    <input type="checkbox" id="otherAllowanceEnabled">
                     <span>Other Allowance</span>
-
                 </label>
 
             </div>
@@ -1154,9 +1964,7 @@
 
 
 
-        <!-- ======================================
-             PAYSLIP
-        ====================================== -->
+        <!-- PAYSLIP -->
 
         <div class="settings-card">
 
@@ -1172,7 +1980,6 @@
 
 
             <div class="form-grid">
-
 
                 <div class="form-group full-width">
 
@@ -1218,64 +2025,29 @@
 
             <div class="check-grid payslip-checks">
 
-
                 <label class="check-item">
-
-                    <input
-                        type="checkbox"
-                        id="showPayslipPhoto"
-                    >
-
+                    <input type="checkbox" id="showPayslipPhoto">
                     <span>Show Employee Photo</span>
-
                 </label>
 
-
                 <label class="check-item">
-
-                    <input
-                        type="checkbox"
-                        id="showGovernmentNumbers"
-                    >
-
+                    <input type="checkbox" id="showGovernmentNumbers">
                     <span>Show Government Numbers</span>
-
                 </label>
 
-
                 <label class="check-item">
-
-                    <input
-                        type="checkbox"
-                        id="showBankInformation"
-                    >
-
+                    <input type="checkbox" id="showBankInformation">
                     <span>Show Bank Information</span>
-
                 </label>
 
-
                 <label class="check-item">
-
-                    <input
-                        type="checkbox"
-                        id="payrollReviewRequired"
-                    >
-
+                    <input type="checkbox" id="payrollReviewRequired">
                     <span>Payroll Review Required</span>
-
                 </label>
 
-
                 <label class="check-item">
-
-                    <input
-                        type="checkbox"
-                        id="lockReleasedPayroll"
-                    >
-
+                    <input type="checkbox" id="lockReleasedPayroll">
                     <span>Lock Released Payroll</span>
-
                 </label>
 
             </div>
@@ -1284,9 +2056,7 @@
 
 
 
-        <!-- ======================================
-             PAYROLL ACTIONS
-        ====================================== -->
+        <!-- PAYROLL ACTIONS -->
 
         <div class="save-area">
 
