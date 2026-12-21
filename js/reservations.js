@@ -1,8 +1,7 @@
 /* =========================================================
    PAPPRITO HRIS
    RECEIVING RESERVATION
-   RESERVATIONS JAVASCRIPT
-   VERSION 2.0
+   reservations.js
 ========================================================= */
 
 
@@ -46,7 +45,7 @@ let reservationModalActions;
 
 
 /* =========================================================
-   INITIALIZE
+   DOM READY
 ========================================================= */
 
 document.addEventListener(
@@ -54,12 +53,14 @@ document.addEventListener(
     function () {
 
         console.log(
-            "🚀 PAPPRITO HRIS Reservations starting..."
+            "🚀 PAPPRITO Receiving Reservation loaded."
         );
 
         getReservationElements();
 
         setupEvents();
+
+        setupModalCloseEvents();
 
         initializeReservations();
 
@@ -175,6 +176,11 @@ function getReservationElements() {
 
 function setupEvents() {
 
+
+    /* ---------------------------------------------
+       SEARCH
+    --------------------------------------------- */
+
     if (reservationSearch) {
 
         reservationSearch.addEventListener(
@@ -184,6 +190,10 @@ function setupEvents() {
 
     }
 
+
+    /* ---------------------------------------------
+       STATUS FILTER
+    --------------------------------------------- */
 
     if (statusFilter) {
 
@@ -195,6 +205,10 @@ function setupEvents() {
     }
 
 
+    /* ---------------------------------------------
+       BRANCH FILTER
+    --------------------------------------------- */
+
     if (branchFilter) {
 
         branchFilter.addEventListener(
@@ -205,6 +219,10 @@ function setupEvents() {
     }
 
 
+    /* ---------------------------------------------
+       DATE FILTER
+    --------------------------------------------- */
+
     if (dateFilter) {
 
         dateFilter.addEventListener(
@@ -214,6 +232,10 @@ function setupEvents() {
 
     }
 
+
+    /* ---------------------------------------------
+       CLEAR FILTERS
+    --------------------------------------------- */
 
     if (clearFilters) {
 
@@ -245,6 +267,10 @@ function setupEvents() {
     }
 
 
+    /* ---------------------------------------------
+       REFRESH
+    --------------------------------------------- */
+
     if (refreshReservations) {
 
         refreshReservations.addEventListener(
@@ -273,47 +299,117 @@ function setupEvents() {
 
     }
 
+}
 
-    if (closeReservationModal) {
 
-        closeReservationModal.addEventListener(
-            "click",
-            closeModal
+/* =========================================================
+   MODAL CLOSE EVENTS
+========================================================= */
+
+function setupModalCloseEvents() {
+
+    const modal =
+        document.getElementById(
+            "reservationModal"
         );
 
-    }
 
+    if (!modal) {
 
-    if (reservationModal) {
+        console.warn(
+            "⚠️ reservationModal not found."
+        );
 
-        const overlay =
-            reservationModal.querySelector(
-                ".modal-overlay"
-            );
-
-        if (overlay) {
-
-            overlay.addEventListener(
-                "click",
-                closeModal
-            );
-
-        }
+        return;
 
     }
 
 
-    document.addEventListener(
-        "keydown",
-        function (event) {
+    /* ---------------------------------------------
+       X / EXIT BUTTON
+    --------------------------------------------- */
 
-            if (
-                event.key === "Escape"
-            ) {
+    const closeButton =
+        document.getElementById(
+            "closeReservationModal"
+        );
 
-                closeModal();
 
-            }
+    if (closeButton) {
+
+        closeButton.onclick =
+            function (event) {
+
+                event.preventDefault();
+
+                event.stopPropagation();
+
+                closeReservationModalWindow();
+
+            };
+
+    }
+
+
+    /* ---------------------------------------------
+       OVERLAY
+    --------------------------------------------- */
+
+    const overlay =
+        modal.querySelector(
+            ".modal-overlay"
+        );
+
+
+    if (overlay) {
+
+        overlay.onclick =
+            function (event) {
+
+                /*
+                 * Close ONLY when clicking the
+                 * dark background.
+                 *
+                 * Clicking inside modal will
+                 * NOT close it.
+                 */
+
+                if (
+                    event.target === overlay
+                ) {
+
+                    closeReservationModalWindow();
+
+                }
+
+            };
+
+    }
+
+
+    /* ---------------------------------------------
+       DATA-CLOSE-MODAL BUTTONS
+    --------------------------------------------- */
+
+    const extraCloseButtons =
+        modal.querySelectorAll(
+            "[data-close-modal]"
+        );
+
+
+    extraCloseButtons.forEach(
+        function (button) {
+
+            button.onclick =
+                function (event) {
+
+                    event.preventDefault();
+
+                    event.stopPropagation();
+
+                    closeReservationModalWindow();
+
+                };
 
         }
     );
@@ -322,7 +418,138 @@ function setupEvents() {
 
 
 /* =========================================================
-   INITIALIZE RESERVATIONS
+   GLOBAL CLOSE FUNCTION
+========================================================= */
+
+window.closeModal =
+    function () {
+
+        closeReservationModalWindow();
+
+    };
+
+
+/* =========================================================
+   CLOSE MODAL
+========================================================= */
+
+function closeReservationModalWindow() {
+
+    const modal =
+        document.getElementById(
+            "reservationModal"
+        );
+
+
+    if (!modal) {
+
+        console.warn(
+            "⚠️ Reservation modal not found."
+        );
+
+        return;
+
+    }
+
+
+    /* ---------------------------------------------
+       REMOVE BOTH POSSIBLE MODAL CLASSES
+    --------------------------------------------- */
+
+    modal.classList.remove(
+        "active"
+    );
+
+    modal.classList.remove(
+        "show"
+    );
+
+
+    /* ---------------------------------------------
+       ACCESSIBILITY
+    --------------------------------------------- */
+
+    modal.setAttribute(
+        "aria-hidden",
+        "true"
+    );
+
+
+    /* ---------------------------------------------
+       UNLOCK BODY SCROLL
+    --------------------------------------------- */
+
+    document.body.classList.remove(
+        "modal-open"
+    );
+
+
+    document.body.style.overflow = "";
+
+
+    /* ---------------------------------------------
+       CLEAR CURRENT RESERVATION
+    --------------------------------------------- */
+
+    currentReservation = null;
+
+
+    console.log(
+        "✅ Reservation modal closed."
+    );
+
+}
+
+
+/* =========================================================
+   ESC KEY
+========================================================= */
+
+document.addEventListener(
+    "keydown",
+    function (event) {
+
+        if (
+            event.key !== "Escape"
+        ) {
+
+            return;
+
+        }
+
+
+        const modal =
+            document.getElementById(
+                "reservationModal"
+            );
+
+
+        if (!modal) {
+
+            return;
+
+        }
+
+
+        if (
+            modal.classList.contains(
+                "active"
+            ) ||
+            modal.classList.contains(
+                "show"
+            )
+        ) {
+
+            closeReservationModalWindow();
+
+        }
+
+    }
+);
+
+
+/* =========================================================
+   INITIALIZE FIREBASE
 ========================================================= */
 
 function initializeReservations() {
@@ -334,7 +561,7 @@ function initializeReservations() {
 
 
     /* ---------------------------------------------
-       CHECK FIREBASE SDK
+       FIREBASE SDK CHECK
     --------------------------------------------- */
 
     if (
@@ -360,7 +587,7 @@ function initializeReservations() {
 
 
     /* ---------------------------------------------
-       CHECK FIREBASE APP
+       FIREBASE APP CHECK
     --------------------------------------------- */
 
     if (
@@ -416,35 +643,6 @@ function initializeReservations() {
     }
 
 
-    if (!reservationsDatabase) {
-
-        setConnectionStatus(
-            "error",
-            "Database Missing"
-        );
-
-        showConnectionError(
-            "Firebase Realtime Database is unavailable."
-        );
-
-        return;
-
-    }
-
-
-    console.log(
-        "✅ Firebase SDK loaded."
-    );
-
-    console.log(
-        "✅ Firebase App initialized."
-    );
-
-    console.log(
-        "✅ Firebase Database initialized."
-    );
-
-
     /* ---------------------------------------------
        CONNECTION MONITOR
     --------------------------------------------- */
@@ -459,11 +657,9 @@ function initializeReservations() {
         "value",
         function (snapshot) {
 
-            const connected =
-                snapshot.val() === true;
-
-
-            if (connected) {
+            if (
+                snapshot.val() === true
+            ) {
 
                 setConnectionStatus(
                     "connected",
@@ -497,7 +693,7 @@ function initializeReservations() {
 
 
     /* ---------------------------------------------
-       RESERVATION REFERENCE
+       RESERVATIONS REFERENCE
     --------------------------------------------- */
 
     const reservationRef =
@@ -506,25 +702,23 @@ function initializeReservations() {
         );
 
 
-    console.log(
-        "📁 Firebase path: reservations"
-    );
-
-
     /* ---------------------------------------------
        REALTIME LISTENER
     --------------------------------------------- */
 
-    if (!reservationsListenerAttached) {
+    if (
+        !reservationsListenerAttached
+    ) {
 
         reservationsListenerAttached = true;
+
 
         reservationRef.on(
             "value",
             function (snapshot) {
 
                 console.log(
-                    "📥 Reservations snapshot received."
+                    "📥 Reservation data received."
                 );
 
 
@@ -532,12 +726,6 @@ function initializeReservations() {
                     normalizeReservations(
                         snapshot.val()
                     );
-
-
-                console.log(
-                    "📋 Total reservations loaded:",
-                    reservationsData.length
-                );
 
 
                 sortReservations();
@@ -550,14 +738,16 @@ function initializeReservations() {
             function (error) {
 
                 console.error(
-                    "❌ Firebase reservation read error:",
+                    "❌ Reservation read error:",
                     error
                 );
+
 
                 setConnectionStatus(
                     "error",
                     "Database Error"
                 );
+
 
                 showConnectionError(
                     getFirebaseErrorMessage(
@@ -655,31 +845,51 @@ function normalizeStatus(status) {
         .toLowerCase();
 
 
-    if (value === "pending") {
+    if (
+        value === "pending"
+    ) {
+
         return "Pending";
+
     }
 
-    if (value === "confirmed") {
+
+    if (
+        value === "confirmed"
+    ) {
+
         return "Confirmed";
+
     }
 
-    if (value === "arrived") {
+
+    if (
+        value === "arrived"
+    ) {
+
         return "Arrived";
+
     }
+
 
     if (
         value === "cancelled" ||
         value === "canceled"
     ) {
+
         return "Cancelled";
+
     }
+
 
     if (
         value === "no show" ||
         value === "no-show" ||
         value === "noshow"
     ) {
+
         return "No Show";
+
     }
 
 
@@ -689,52 +899,27 @@ function normalizeStatus(status) {
 
 
 /* =========================================================
-   LOAD RESERVATIONS ONCE
+   LOAD ONCE
 ========================================================= */
 
 function loadReservationsOnce() {
 
     if (!reservationsDatabase) {
 
-        if (
-            typeof firebase === "undefined" ||
-            !firebase.apps ||
-            !firebase.apps.length
-        ) {
-
-            return;
-
-        }
-
-        try {
-
-            reservationsDatabase =
-                firebase.database();
-
-        } catch (error) {
-
-            console.error(
-                "❌ Database initialization error:",
-                error
-            );
-
-            return;
-
-        }
+        return;
 
     }
 
 
     reservationsDatabase
-        .ref("reservations")
-        .once("value")
+        .ref(
+            "reservations"
+        )
+        .once(
+            "value"
+        )
         .then(
             function (snapshot) {
-
-                console.log(
-                    "🔄 Manual reservation refresh completed."
-                );
-
 
                 reservationsData =
                     normalizeReservations(
@@ -754,9 +939,10 @@ function loadReservationsOnce() {
             function (error) {
 
                 console.error(
-                    "❌ Manual reservation load error:",
+                    "❌ Load error:",
                     error
                 );
+
 
                 showConnectionError(
                     getFirebaseErrorMessage(
@@ -809,7 +995,7 @@ function setConnectionStatus(
 
 
 /* =========================================================
-   CONNECTION ERROR DISPLAY
+   ERROR DISPLAY
 ========================================================= */
 
 function showConnectionError(
@@ -818,7 +1004,8 @@ function showConnectionError(
 
     if (reservationTableBody) {
 
-        reservationTableBody.innerHTML = `
+        reservationTableBody.innerHTML =
+            `
 
             <tr>
 
@@ -838,7 +1025,9 @@ function showConnectionError(
                         </strong>
 
                         <small>
-                            ${escapeHTML(message)}
+                            ${escapeHTML(
+                                message
+                            )}
                         </small>
 
                     </div>
@@ -854,7 +1043,8 @@ function showConnectionError(
 
     if (reservationCards) {
 
-        reservationCards.innerHTML = `
+        reservationCards.innerHTML =
+            `
 
             <div class="mobile-loading">
 
@@ -869,7 +1059,9 @@ function showConnectionError(
                     </strong>
 
                     <small>
-                        ${escapeHTML(message)}
+                        ${escapeHTML(
+                            message
+                        )}
                     </small>
 
                 </div>
@@ -884,7 +1076,7 @@ function showConnectionError(
 
 
 /* =========================================================
-   FIREBASE ERROR MESSAGE
+   FIREBASE ERROR
 ========================================================= */
 
 function getFirebaseErrorMessage(
@@ -903,35 +1095,27 @@ function getFirebaseErrorMessage(
         "PERMISSION_DENIED"
     ) {
 
-        return "Firebase permission denied. Please check your Realtime Database Rules.";
+        return "Firebase permission denied.";
 
     }
 
 
     if (
-        error.code ===
-        "NETWORK_ERROR"
+        error.message
     ) {
-
-        return "Network error. Please check your internet connection.";
-
-    }
-
-
-    if (error.message) {
 
         return error.message;
 
     }
 
 
-    return "Firebase could not read the reservations database.";
+    return "Firebase could not read the reservations.";
 
 }
 
 
 /* =========================================================
-   SORT RESERVATIONS
+   SORT
 ========================================================= */
 
 function sortReservations() {
@@ -960,7 +1144,7 @@ function sortReservations() {
 
 
 /* =========================================================
-   GET RESERVATION DATE TIME
+   DATE TIME
 ========================================================= */
 
 function getReservationDateTime(
@@ -975,11 +1159,13 @@ function getReservationDateTime(
 
 
     const date =
-        reservation.date || "";
+        reservation.date ||
+        "";
 
 
     const time =
-        reservation.time || "00:00";
+        reservation.time ||
+        "00:00";
 
 
     const value =
@@ -988,22 +1174,17 @@ function getReservationDateTime(
         ).getTime();
 
 
-    if (
-        Number.isNaN(value)
-    ) {
-
-        return 0;
-
-    }
-
-
-    return value;
+    return Number.isNaN(
+        value
+    )
+        ? 0
+        : value;
 
 }
 
 
 /* =========================================================
-   UPDATE STATISTICS
+   STATISTICS
 ========================================================= */
 
 function updateStatistics() {
@@ -1093,10 +1274,6 @@ function updateStatistics() {
     }
 
 
-    /* ---------------------------------------------
-       OPTIONAL DASHBOARD BADGE
-    --------------------------------------------- */
-
     const reservationBadge =
         document.getElementById(
             "reservationBadge"
@@ -1120,7 +1297,7 @@ function updateStatistics() {
 
 
 /* =========================================================
-   APPLY FILTERS
+   FILTERS
 ========================================================= */
 
 function applyFilters() {
@@ -1155,9 +1332,8 @@ function applyFilters() {
         reservationsData.filter(
             function (reservation) {
 
-                /* -----------------------------------------
-                   SEARCH
-                ----------------------------------------- */
+
+                /* SEARCH */
 
                 if (search) {
 
@@ -1172,8 +1348,6 @@ function applyFilters() {
                         reservation.branch,
 
                         reservation.reservationId,
-
-                        reservation._key,
 
                         reservation.message
 
@@ -1196,23 +1370,17 @@ function applyFilters() {
                 }
 
 
-                /* -----------------------------------------
-                   STATUS
-                ----------------------------------------- */
+                /* STATUS */
 
                 if (
                     selectedStatus !==
                     "all"
                 ) {
 
-                    const status =
+                    if (
                         normalizeStatus(
                             reservation.status
-                        );
-
-
-                    if (
-                        status !==
+                        ) !==
                         selectedStatus
                     ) {
 
@@ -1223,9 +1391,7 @@ function applyFilters() {
                 }
 
 
-                /* -----------------------------------------
-                   BRANCH
-                ----------------------------------------- */
+                /* BRANCH */
 
                 if (
                     selectedBranch !==
@@ -1244,9 +1410,7 @@ function applyFilters() {
                 }
 
 
-                /* -----------------------------------------
-                   DATE
-                ----------------------------------------- */
+                /* DATE */
 
                 if (selectedDate) {
 
@@ -1274,7 +1438,7 @@ function applyFilters() {
 
 
 /* =========================================================
-   RENDER RESERVATIONS
+   RENDER
 ========================================================= */
 
 function renderReservations() {
@@ -1327,10 +1491,12 @@ function renderDesktopTable() {
 
 
     if (
-        filteredReservations.length === 0
+        filteredReservations.length ===
+        0
     ) {
 
-        reservationTableBody.innerHTML = `
+        reservationTableBody.innerHTML =
+            `
 
             <tr>
 
@@ -1369,13 +1535,7 @@ function renderDesktopTable() {
     reservationTableBody.innerHTML =
         filteredReservations
             .map(
-                function (reservation) {
-
-                    return createTableRow(
-                        reservation
-                    );
-
-                }
+                createTableRow
             )
             .join("");
 
@@ -1383,7 +1543,7 @@ function renderDesktopTable() {
 
 
 /* =========================================================
-   CREATE TABLE ROW
+   TABLE ROW
 ========================================================= */
 
 function createTableRow(
@@ -1401,26 +1561,8 @@ function createTableRow(
         "Unknown Customer";
 
 
-    const branch =
-        reservation.branch ||
-        "-";
-
-
-    const date =
-        formatDate(
-            reservation.date
-        );
-
-
-    const time =
-        formatTime(
-            reservation.time
-        );
-
-
-    const guests =
-        reservation.guests ||
-        0;
+    const key =
+        reservation._key;
 
 
     const status =
@@ -1429,51 +1571,39 @@ function createTableRow(
         );
 
 
-    const key =
-        reservation._key;
-
-
     return `
 
         <tr>
 
             <td>
 
-                <div>
+                <span class="reservation-id">
 
-                    <span class="reservation-id">
+                    #${escapeHTML(
+                        shortReservationId(id)
+                    )}
 
-                        #${escapeHTML(
-                            shortReservationId(id)
-                        )}
-
-                    </span>
-
-                </div>
+                </span>
 
             </td>
 
 
             <td>
 
-                <div>
+                <div class="customer-name">
 
-                    <div class="customer-name">
+                    ${escapeHTML(
+                        name
+                    )}
 
-                        ${escapeHTML(
-                            name
-                        )}
+                </div>
 
-                    </div>
+                <div class="customer-contact">
 
-                    <div class="customer-contact">
-
-                        ${escapeHTML(
-                            reservation.mobile ||
-                            "-"
-                        )}
-
-                    </div>
+                    ${escapeHTML(
+                        reservation.mobile ||
+                        "-"
+                    )}
 
                 </div>
 
@@ -1485,7 +1615,8 @@ function createTableRow(
                 <div class="branch-name">
 
                     ${escapeHTML(
-                        branch
+                        reservation.branch ||
+                        "-"
                     )}
 
                 </div>
@@ -1498,7 +1629,9 @@ function createTableRow(
                 <span class="reservation-date">
 
                     ${escapeHTML(
-                        date
+                        formatDate(
+                            reservation.date
+                        )
                     )}
 
                 </span>
@@ -1511,7 +1644,9 @@ function createTableRow(
                 <span class="reservation-time">
 
                     ${escapeHTML(
-                        time
+                        formatTime(
+                            reservation.time
+                        )
                     )}
 
                 </span>
@@ -1528,7 +1663,10 @@ function createTableRow(
                     </span>
 
                     ${escapeHTML(
-                        String(guests)
+                        String(
+                            reservation.guests ||
+                            0
+                        )
                     )}
 
                 </span>
@@ -1562,7 +1700,6 @@ function createTableRow(
                         View
 
                     </button>
-
 
                     ${createTableActionButtons(
                         reservation
@@ -1699,10 +1836,12 @@ function renderMobileCards() {
 
 
     if (
-        filteredReservations.length === 0
+        filteredReservations.length ===
+        0
     ) {
 
-        reservationCards.innerHTML = `
+        reservationCards.innerHTML =
+            `
 
             <div class="empty-state">
 
@@ -1730,13 +1869,7 @@ function renderMobileCards() {
     reservationCards.innerHTML =
         filteredReservations
             .map(
-                function (reservation) {
-
-                    return createMobileCard(
-                        reservation
-                    );
-
-                }
+                createMobileCard
             )
             .join("");
 
@@ -1744,7 +1877,7 @@ function renderMobileCards() {
 
 
 /* =========================================================
-   CREATE MOBILE CARD
+   MOBILE CARD
 ========================================================= */
 
 function createMobileCard(
@@ -1761,16 +1894,6 @@ function createMobileCard(
         reservation._key;
 
 
-    const name =
-        reservation.fullname ||
-        "Unknown Customer";
-
-
-    const branch =
-        reservation.branch ||
-        "-";
-
-
     const status =
         normalizeStatus(
             reservation.status
@@ -1781,14 +1904,13 @@ function createMobileCard(
 
         <article class="reservation-card">
 
+
             <div class="reservation-card-top">
 
                 <div>
 
                     <div class="reservation-card-id">
-
                         RESERVATION
-
                     </div>
 
                     <div class="reservation-card-name">
@@ -1814,7 +1936,8 @@ function createMobileCard(
                 <div class="customer-name">
 
                     ${escapeHTML(
-                        name
+                        reservation.fullname ||
+                        "Unknown Customer"
                     )}
 
                 </div>
@@ -1843,7 +1966,8 @@ function createMobileCard(
                     <span class="reservation-card-detail-value">
 
                         ${escapeHTML(
-                            branch
+                            reservation.branch ||
+                            "-"
                         )}
 
                     </span>
@@ -1936,6 +2060,7 @@ function createMobileCard(
                 )}
 
             </div>
+
 
         </article>
 
@@ -2034,7 +2159,7 @@ function createStatusBadge(
         );
 
 
-    let className =
+    const className =
         normalized
             .toLowerCase()
             .replace(
@@ -2046,9 +2171,7 @@ function createStatusBadge(
     return `
 
         <span
-            class="status-badge ${escapeAttribute(
-                className
-            )}"
+            class="status-badge ${escapeAttribute(className)}"
         >
 
             ${escapeHTML(
@@ -2083,7 +2206,7 @@ window.viewReservation =
         if (!reservation) {
 
             console.error(
-                "Reservation not found:",
+                "❌ Reservation not found:",
                 key
             );
 
@@ -2096,7 +2219,7 @@ window.viewReservation =
             reservation;
 
 
-        openModal(
+        openReservationModal(
             reservation
         );
 
@@ -2107,13 +2230,37 @@ window.viewReservation =
    OPEN MODAL
 ========================================================= */
 
-function openModal(
+function openReservationModal(
     reservation
 ) {
 
-    if (!reservationModal) {
+    const modal =
+        document.getElementById(
+            "reservationModal"
+        );
+
+
+    if (!modal) {
+
+        console.error(
+            "❌ Reservation modal not found."
+        );
 
         return;
+
+    }
+
+
+    const modalTitle =
+        document.getElementById(
+            "reservationModalTitle"
+        );
+
+
+    if (modalTitle) {
+
+        modalTitle.textContent =
+            "Reservation Details";
 
     }
 
@@ -2126,7 +2273,8 @@ function openModal(
 
     if (reservationModalBody) {
 
-        reservationModalBody.innerHTML = `
+        reservationModalBody.innerHTML =
+            `
 
             <div class="detail-grid">
 
@@ -2138,9 +2286,11 @@ function openModal(
                     </span>
 
                     <strong class="detail-value">
+
                         ${escapeHTML(
                             id
                         )}
+
                     </strong>
 
                 </div>
@@ -2166,10 +2316,12 @@ function openModal(
                     </span>
 
                     <strong class="detail-value">
+
                         ${escapeHTML(
                             reservation.fullname ||
                             "-"
                         )}
+
                     </strong>
 
                 </div>
@@ -2182,10 +2334,12 @@ function openModal(
                     </span>
 
                     <strong class="detail-value">
+
                         ${escapeHTML(
                             reservation.mobile ||
                             "-"
                         )}
+
                     </strong>
 
                 </div>
@@ -2198,10 +2352,12 @@ function openModal(
                     </span>
 
                     <strong class="detail-value">
+
                         ${escapeHTML(
                             reservation.email ||
                             "-"
                         )}
+
                     </strong>
 
                 </div>
@@ -2214,10 +2370,12 @@ function openModal(
                     </span>
 
                     <strong class="detail-value">
+
                         ${escapeHTML(
                             reservation.branch ||
                             "-"
                         )}
+
                     </strong>
 
                 </div>
@@ -2230,11 +2388,13 @@ function openModal(
                     </span>
 
                     <strong class="detail-value">
+
                         ${escapeHTML(
                             formatDate(
                                 reservation.date
                             )
                         )}
+
                     </strong>
 
                 </div>
@@ -2247,11 +2407,13 @@ function openModal(
                     </span>
 
                     <strong class="detail-value">
+
                         ${escapeHTML(
                             formatTime(
                                 reservation.time
                             )
                         )}
+
                     </strong>
 
                 </div>
@@ -2264,12 +2426,14 @@ function openModal(
                     </span>
 
                     <strong class="detail-value">
+
                         ${escapeHTML(
                             String(
                                 reservation.guests ||
                                 0
                             )
                         )}
+
                     </strong>
 
                 </div>
@@ -2329,16 +2493,22 @@ function openModal(
     }
 
 
-    /* IMPORTANT:
+    /* ---------------------------------------------
+       IMPORTANT
        CSS uses .active
-    */
+    --------------------------------------------- */
 
-    reservationModal.classList.add(
+    modal.classList.remove(
+        "show"
+    );
+
+
+    modal.classList.add(
         "active"
     );
 
 
-    reservationModal.setAttribute(
+    modal.setAttribute(
         "aria-hidden",
         "false"
     );
@@ -2346,6 +2516,18 @@ function openModal(
 
     document.body.classList.add(
         "modal-open"
+    );
+
+
+    /*
+     * Prevent background scrolling
+     */
+    document.body.style.overflow =
+        "hidden";
+
+
+    console.log(
+        "✅ Reservation modal opened."
     );
 
 }
@@ -2369,14 +2551,14 @@ function createModalActions(
         reservation._key;
 
 
-    let buttons = "";
+    let html = "";
 
 
     if (
         status === "Pending"
     ) {
 
-        buttons += `
+        html += `
 
             <button
                 type="button"
@@ -2416,7 +2598,7 @@ function createModalActions(
         status === "Confirmed"
     ) {
 
-        buttons += `
+        html += `
 
             <button
                 type="button"
@@ -2473,7 +2655,7 @@ function createModalActions(
         status === "No Show"
     ) {
 
-        buttons += `
+        html += `
 
             <div class="final-status-message">
 
@@ -2496,12 +2678,16 @@ function createModalActions(
     }
 
 
-    buttons += `
+    /* ---------------------------------------------
+       CLOSE BUTTON
+    --------------------------------------------- */
+
+    html += `
 
         <button
             type="button"
             class="modal-action-button close"
-            onclick="closeModal()"
+            onclick="closeModal(event)"
         >
 
             <span class="material-icons">
@@ -2515,13 +2701,13 @@ function createModalActions(
     `;
 
 
-    return buttons;
+    return html;
 
 }
 
 
 /* =========================================================
-   UPDATE RESERVATION STATUS
+   UPDATE STATUS
 ========================================================= */
 
 window.updateReservationStatus =
@@ -2631,14 +2817,41 @@ window.updateReservationStatus =
 
 
             console.log(
-                "✅ Reservation updated:",
-                key,
+                "✅ Status updated:",
                 newStatus
             );
 
 
             /* -----------------------------------------
-               LOCAL UPDATE
+               UPDATE LOCAL DATA
+            ----------------------------------------- */
+
+            const reservation =
+                reservationsData.find(
+                    function (item) {
+
+                        return item._key ===
+                            key;
+
+                    }
+                );
+
+
+            if (reservation) {
+
+                reservation.status =
+                    newStatus;
+
+            }
+
+
+            updateStatistics();
+
+            applyFilters();
+
+
+            /* -----------------------------------------
+               UPDATE MODAL
             ----------------------------------------- */
 
             const updatedReservation =
@@ -2654,39 +2867,11 @@ window.updateReservationStatus =
 
             if (updatedReservation) {
 
-                updatedReservation.status =
-                    newStatus;
-
-            }
-
-
-            updateStatistics();
-
-            applyFilters();
-
-
-            /* -----------------------------------------
-               UPDATE MODAL
-            ----------------------------------------- */
-
-            const current =
-                reservationsData.find(
-                    function (item) {
-
-                        return item._key ===
-                            key;
-
-                    }
-                );
-
-
-            if (current) {
-
                 currentReservation =
-                    current;
+                    updatedReservation;
 
-                openModal(
-                    current
+                openReservationModal(
+                    updatedReservation
                 );
 
             }
@@ -2694,7 +2879,7 @@ window.updateReservationStatus =
         } catch (error) {
 
             console.error(
-                "❌ Failed to update reservation:",
+                "❌ Update status error:",
                 error
             );
 
@@ -2712,50 +2897,7 @@ window.updateReservationStatus =
 
 
 /* =========================================================
-   CLOSE MODAL
-========================================================= */
-
-window.closeModal =
-    function () {
-
-        closeModal();
-
-    };
-
-
-function closeModal() {
-
-    if (!reservationModal) {
-
-        return;
-
-    }
-
-
-    reservationModal.classList.remove(
-        "active"
-    );
-
-
-    reservationModal.setAttribute(
-        "aria-hidden",
-        "true"
-    );
-
-
-    document.body.classList.remove(
-        "modal-open"
-    );
-
-
-    currentReservation =
-        null;
-
-}
-
-
-/* =========================================================
-   TODAY
+   GET TODAY
 ========================================================= */
 
 function getTodayString() {
@@ -2771,7 +2913,8 @@ function getTodayString() {
     const month =
         String(
             now.getMonth() + 1
-        ).padStart(
+        )
+        .padStart(
             2,
             "0"
         );
@@ -2780,7 +2923,8 @@ function getTodayString() {
     const day =
         String(
             now.getDate()
-        ).padStart(
+        )
+        .padStart(
             2,
             "0"
         );
@@ -2905,7 +3049,7 @@ function formatTime(
 
 
 /* =========================================================
-   FORMAT CREATED DATE
+   CREATED DATE
 ========================================================= */
 
 function formatCreatedDate(
@@ -2923,7 +3067,9 @@ function formatCreatedDate(
 
 
         if (
-            !Number.isNaN(timestamp)
+            !Number.isNaN(
+                timestamp
+            )
         ) {
 
             const date =
@@ -2994,7 +3140,7 @@ function formatCreatedDate(
 
 
 /* =========================================================
-   SHORT RESERVATION ID
+   SHORT ID
 ========================================================= */
 
 function shortReservationId(
@@ -3025,7 +3171,7 @@ function shortReservationId(
 
 
 /* =========================================================
-   HTML ESCAPE
+   ESCAPE HTML
 ========================================================= */
 
 function escapeHTML(
@@ -3060,7 +3206,7 @@ function escapeHTML(
 
 
 /* =========================================================
-   ATTRIBUTE ESCAPE
+   ESCAPE ATTRIBUTE
 ========================================================= */
 
 function escapeAttribute(
@@ -3087,7 +3233,7 @@ function escapeAttribute(
 
 
 /* =========================================================
-   GLOBAL DEBUG
+   DEBUG OBJECT
 ========================================================= */
 
 window.PAPPRITO_RESERVATIONS = {
@@ -3108,6 +3254,14 @@ window.PAPPRITO_RESERVATIONS = {
         },
 
 
+    getCurrent:
+        function () {
+
+            return currentReservation;
+
+        },
+
+
     reload:
         function () {
 
@@ -3116,10 +3270,10 @@ window.PAPPRITO_RESERVATIONS = {
         },
 
 
-    getCurrent:
+    closeModal:
         function () {
 
-            return currentReservation;
+            closeReservationModalWindow();
 
         }
 
@@ -3127,9 +3281,9 @@ window.PAPPRITO_RESERVATIONS = {
 
 
 /* =========================================================
-   FINAL LOG
+   FINAL
 ========================================================= */
 
 console.log(
-    "✅ PAPPRITO HRIS reservations.js loaded successfully."
+    "✅ PAPPRITO Receiving Reservation JS ready."
 );
