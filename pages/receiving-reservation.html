@@ -881,11 +881,6 @@ body {
 }
 
 
-/*
-   These classes are also available for reservations.js
-   when generating mobile cards.
-*/
-
 .reservation-mobile-card {
     overflow: hidden;
 
@@ -1335,28 +1330,65 @@ body {
         display: none;
     }
 
+
+    /* ==================================================
+       MOBILE STATISTICS — 2 PER ROW
+    ================================================== */
+
     .reservation-stats {
-        grid-template-columns: 1fr;
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
 
         gap: 10px;
+
+        margin-bottom: 16px;
     }
+
 
     .stat-card {
         min-height: 88px;
 
-        padding: 15px;
+        padding: 12px;
+
+        gap: 10px;
+
+        border-radius: 14px;
     }
+
 
     .stat-icon {
-        width: 45px;
-        height: 45px;
+        width: 42px;
+        height: 42px;
 
-        flex-basis: 45px;
+        flex: 0 0 42px;
+
+        border-radius: 12px;
     }
+
+
+    .stat-icon .material-icons {
+        font-size: 21px;
+    }
+
+
+    .stat-content {
+        min-width: 0;
+    }
+
+
+    .stat-content span {
+        font-size: 10px;
+
+        white-space: nowrap;
+    }
+
 
     .stat-content strong {
-        font-size: 24px;
+        margin-top: 3px;
+
+        font-size: 22px;
     }
+
 
     .page-heading {
         min-height: 145px;
@@ -1382,6 +1414,55 @@ body {
 
     .modal-body {
         padding: 16px;
+    }
+
+}
+
+
+@media (max-width: 360px) {
+
+    .reservation-main {
+        padding-left: 9px;
+        padding-right: 9px;
+    }
+
+
+    .reservation-stats {
+        gap: 8px;
+    }
+
+
+    .stat-card {
+        min-height: 82px;
+
+        padding: 9px;
+
+        gap: 7px;
+    }
+
+
+    .stat-icon {
+        width: 36px;
+        height: 36px;
+
+        flex-basis: 36px;
+
+        border-radius: 10px;
+    }
+
+
+    .stat-icon .material-icons {
+        font-size: 18px;
+    }
+
+
+    .stat-content span {
+        font-size: 9px;
+    }
+
+
+    .stat-content strong {
+        font-size: 20px;
     }
 
 }
