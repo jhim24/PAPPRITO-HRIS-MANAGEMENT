@@ -2060,6 +2060,8 @@ a {
     }
 
 
+    /* 2 STATISTICS PER ROW */
+
     .reservation-stats {
 
         grid-template-columns:
@@ -2174,6 +2176,15 @@ a {
     }
 
 
+    .stat-content span {
+
+        font-size: 11px;
+
+        line-height: 1.2;
+
+    }
+
+
     .modal-container {
 
         width:
@@ -2275,6 +2286,13 @@ a {
         height: 40px;
 
         flex-basis: 40px;
+
+    }
+
+
+    .stat-content span {
+
+        font-size: 10px;
 
     }
 
